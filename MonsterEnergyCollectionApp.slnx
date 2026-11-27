@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="MonsterAPI/MonsterAPI.csproj" Id="73669b1f-769d-488c-9ff8-0a27add61210" />
   <Project Path="MonsterEnergyCollectionApp/MonsterEnergyCollectionApp.csproj" />
 </Solution>

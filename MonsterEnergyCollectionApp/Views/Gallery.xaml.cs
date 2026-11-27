@@ -1,5 +1,7 @@
 ﻿using System.Collections.ObjectModel;
 using System.Collections.Specialized;
+using System.Net.Http;
+using System.Net.Http.Json;
 using System.Windows;
 
 namespace MonsterEnergyCollectionApp
@@ -7,24 +9,53 @@ namespace MonsterEnergyCollectionApp
 
     public partial class Gallery : Window
     {
+        private static readonly HttpClient _httpClient = new HttpClient 
+        { 
+            BaseAddress = new Uri("https://localhost:7240/") 
+        };
+
         private ObservableCollection<Monster> _monsters = new ObservableCollection<Monster>();
 
-        public Gallery(ObservableCollection<Monster> collection)
+        public Gallery()
         {
             InitializeComponent();
 
-            _monsters = collection;
             MonstersListBox.ItemsSource = _monsters;
-
             _monsters.CollectionChanged += Monsters_CollectionChanged;
-            this.Loaded += (s, e) => CountQuantityAndPrices();
+
+            this.Loaded += Gallery_Loaded;
         }
 
-        private void ReloadBtn_Click(object sender, RoutedEventArgs e)
+        private async void Gallery_Loaded(object sender, RoutedEventArgs e)
         {
-            MonstersListBox.Items.Refresh();
+            this.Loaded -= Gallery_Loaded;
+            await LoadMonstersFromApiAsync();
+        }
 
-            CountQuantityAndPrices();
+        private async Task LoadMonstersFromApiAsync()
+        {
+            try
+            {
+                var list = await _httpClient.GetFromJsonAsync<List<Monster>>("api/monsters");
+
+                if (list != null)
+                {
+                    _monsters.Clear();
+                    foreach (var monster in list)
+                    {
+                        _monsters.Add(monster);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error loading monsters: {ex.Message}");
+            }
+        }
+
+        private async void ReloadBtn_Click(object sender, RoutedEventArgs e)
+        {
+            await LoadMonstersFromApiAsync();
         }
 
         private void Monsters_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)

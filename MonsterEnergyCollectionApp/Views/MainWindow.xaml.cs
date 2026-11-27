@@ -1,8 +1,10 @@
-﻿using System.Collections.ObjectModel;
-using System.Data;
+﻿using Dapper;
 using Microsoft.Data.Sqlite;
-using Dapper;
+using System.Collections.ObjectModel;
+using System.Data;
 using System.IO;
+using System.Net.Http;
+using System.Net.Http.Json;
 using System.Windows;
 using System.Windows.Media.Imaging;
 
@@ -10,6 +12,10 @@ namespace MonsterEnergyCollectionApp
 {
     public partial class MainWindow : Window
     {
+        private static readonly HttpClient _httpClient = new HttpClient
+        {
+            BaseAddress = new Uri("https://localhost:7240/")
+        };
         public ObservableCollection<Monster> MonstersCollection { get; set; }
 
         public Add addWindow;
@@ -25,7 +31,7 @@ namespace MonsterEnergyCollectionApp
 
             ratingTable = new RatingTable(MonstersCollection);
             addWindow = new Add(MonstersCollection, this);
-            galleryWindow = new Gallery(MonstersCollection);
+            galleryWindow = new Gallery();
 
             LoadData();
 
@@ -103,40 +109,9 @@ namespace MonsterEnergyCollectionApp
             }
         }
 
-        private void LoadData()
+        private async void LoadData()
         {
-            string baseDirectory = AppDomain.CurrentDomain.BaseDirectory;
-            string directoryPath = Path.Combine(baseDirectory, "monstersData");
-
-            if (!Directory.Exists(directoryPath))
-            {
-                Directory.CreateDirectory(directoryPath);
-            }
-
-            string dbPath = Path.Combine(directoryPath, "MonsterEnergy.db");
-            string connectionStr = $"Data Source={dbPath};";
-
-            using IDbConnection db = new SqliteConnection(connectionStr);
-            db.Open();
-
-            string createTableQuery = """
-                CREATE TABLE IF NOT EXISTS Monsters
-                (
-                    MonsterId INTEGER PRIMARY KEY AUTOINCREMENT,
-                    Image TEXT NOT NULL,
-                    Name TEXT NOT NULL,
-                    Number INT NOT NULL,
-                    Type TEXT NOT NULL,
-                    Price NUMERIC NOT NULL CHECK (Price >= 0),
-                    Taste TEXT NOT NULL,
-                    Mark INT NOT NULL CHECK (Mark > 0 AND Mark < 11),
-                    Date DATE NOT NULL,
-                    Design Text NULL
-                );
-                """;
-            db.Execute(createTableQuery);
-
-            var finalItems = db.Query<Monster>("SELECT * FROM Monsters");
+            var finalItems = await _httpClient.GetFromJsonAsync<List<Monster>>("api/monsters");
             MonstersCollection.Clear();
             foreach (var item in finalItems)
             {
@@ -240,7 +215,17 @@ namespace MonsterEnergyCollectionApp
 
         private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
-            Environment.Exit(0);
+            foreach (var process in System.Diagnostics.Process.GetProcessesByName("MonsterAPI"))
+            {
+                try
+                {
+                    process.Kill();
+                    process.WaitForExit(1000);
+                }
+                catch {}
+            }
+
+            Application.Current.Shutdown();
         }
 
         private void RatingBtn_Click(object sender, RoutedEventArgs e)

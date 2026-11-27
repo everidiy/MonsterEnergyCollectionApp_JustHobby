@@ -249,5 +249,10 @@ namespace MonsterEnergyCollectionApp
 
             this.Hide();
         }
+
+        private void CollectionBtn_Click(object sender, RoutedEventArgs e)
+        {
+
+        }
     }
 }

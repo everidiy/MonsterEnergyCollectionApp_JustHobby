@@ -17,13 +17,22 @@ namespace MonsterEnergyCollectionApp
         private ObservableCollection<Monster> _monsters = new ObservableCollection<Monster>();
         private string tempImgStr = string.Empty;
 
-        public Edit(Monster monster, ObservableCollection<Monster> monsters)
+        private Window window;
+
+        public Edit(Monster monster, ObservableCollection<Monster> monsters, Window window)
         {
             InitializeComponent();
 
             _monster = monster ?? throw new ArgumentNullException(nameof(monster));
             _monsters = monsters;
+            this.window = window;
 
+            this.Loaded += Edit_Loaded;
+        }
+
+        private void Edit_Loaded(object sender, RoutedEventArgs e)
+        {
+            this.Loaded -= Edit_Loaded;
             LoadMonsterData();
         }
 
@@ -82,17 +91,14 @@ namespace MonsterEnergyCollectionApp
                 {
                     string absolutePath = Path.GetFullPath(path);
 
-                    // Проверяем, существует ли файл физически на диске
                     if (!File.Exists(absolutePath)) return;
 
                     BitmapImage bitmap = new BitmapImage();
                     bitmap.BeginInit();
-                    // Передаем строго абсолютный путь
                     bitmap.UriSource = new Uri(absolutePath, UriKind.Absolute);
-                    // None решает проблему падения встроенного кодека HEIC в Windows
-                    bitmap.CacheOption = BitmapCacheOption.None;
+                    bitmap.CacheOption = BitmapCacheOption.OnLoad;
                     bitmap.EndInit();
-                    bitmap.Freeze(); // Замораживаем для стабильности UI
+                    bitmap.Freeze();
 
                     imgElement.Source = bitmap;
                     promptElement.Visibility = Visibility.Collapsed;
@@ -144,8 +150,6 @@ namespace MonsterEnergyCollectionApp
                 }
             }
         }
-
-
 
         private void SaveChanges_Click(object sender, RoutedEventArgs e)
         {
@@ -294,11 +298,15 @@ namespace MonsterEnergyCollectionApp
             {
                 MessageBox.Show($"Ошибка при обновлении базы данных:\n{ex.Message}\n\nStack Trace:\n{ex.StackTrace}");
             }
+
+            window.Show();
         }
 
 
         private void GoBack_Click(object sender, RoutedEventArgs e)
         {
+            window.Show();
+
             this.Hide();
         }
 

@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.Data;
 using System.IO;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Media.Imaging;
 
 namespace MonsterEnergyCollectionApp
@@ -48,7 +49,40 @@ namespace MonsterEnergyCollectionApp
 
             DataContext = this;
 
-            _ = GetDataFromDb();
+            this.Loaded += RatingTable_Loaded;
+            this.Loaded += (s, e) => CountQuantityAndPrices();
+        }
+
+        private async void RatingTable_Loaded(object sender, RoutedEventArgs e)
+        {
+            this.Loaded -= RatingTable_Loaded;
+            Mouse.OverrideCursor = Cursors.Wait;
+
+            try
+            {
+                await GetDataFromDb();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error loading data: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                Mouse.OverrideCursor = null;
+            }
+        }
+
+        private void CountQuantityAndPrices()
+        {
+            MonstersCountValue.Text = MonstersCollection.Count.ToString() + " шт";
+
+            double prices = 0;
+            foreach (Monster monster in MonstersCollection)
+            {
+                prices += monster.Price;
+            }
+
+            MonstersPricesValue.Text = prices.ToString() + " ₽";
         }
 
         private BitmapImage LoadImgAsync(string path)
@@ -58,10 +92,7 @@ namespace MonsterEnergyCollectionApp
             BitmapImage bitmap = new BitmapImage();
             bitmap.BeginInit();
             bitmap.UriSource = new Uri(path, UriKind.Absolute);
-
-            //загрузка и декодирование переносятся в фоновый поток
             bitmap.CacheOption = BitmapCacheOption.OnLoad;
-            bitmap.CreateOptions = BitmapCreateOptions.DelayCreation;
 
             bitmap.EndInit();
             bitmap.Freeze();
@@ -76,28 +107,32 @@ namespace MonsterEnergyCollectionApp
             string dbPath = Path.Combine(directoryPath, "MonsterEnergy.db");
             string connectionStr = $"Data Source={dbPath};";
 
-            // Читаем базу данных в фоне
-            var finalItems = await Task.Run(() =>
+            IProgress<(string Mark, BitmapImage Image)> progress = 
+                new Progress<(string Mark, BitmapImage Image)>(item =>
+            {
+                var row = TierRows.FirstOrDefault(r => r.RatingName == item.Mark);
+                row?.Images.Add(item.Image);
+            });
+
+            await Task.Run(() =>
             {
                 using IDbConnection db = new SqliteConnection(connectionStr);
                 db.Open();
-                return db.Query<Monster>("SELECT * FROM Monsters").ToList();
-            });
+                var monsters = db.Query<Monster>("SELECT * FROM Monsters").ToList();
 
-            foreach (var item in finalItems)
-            {
-                var row = TierRows.FirstOrDefault(r => r.RatingName == item.Mark.ToString());
-
-                if (row != null && !string.IsNullOrEmpty(item.Image))
+                foreach (var item in monsters)
                 {
-                    BitmapImage bitmap = await Task.Run(() => LoadImgAsync(item.Image));
-
-                    if (bitmap != null)
+                    if (!string.IsNullOrEmpty(item.Image))
                     {
-                        row.Images.Add(bitmap);
+                        BitmapImage bitmap = LoadImgAsync(item.Image);
+
+                        if (bitmap != null)
+                        {
+                            progress.Report((item.Mark.ToString(), bitmap));
+                        }
                     }
                 }
-            }
+            });
         }
 
         public void AddObjectToTier(Monster monster)

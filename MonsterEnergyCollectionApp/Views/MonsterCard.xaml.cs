@@ -1,5 +1,4 @@
-﻿using System;
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 
 namespace MonsterEnergyCollectionApp
@@ -24,10 +23,12 @@ namespace MonsterEnergyCollectionApp
 
             if (this.DataContext is Monster currentMonster)
             {
-                editWindow = new Edit(currentMonster, mainWin.MonstersCollection);
+                Window currentWindow = Window.GetWindow(this);
+
+                editWindow = new Edit(currentMonster, mainWin.MonstersCollection, currentWindow);
                 editWindow.Show();
 
-                mainWin.Hide();
+                currentWindow?.Hide();
             }
         }
     }

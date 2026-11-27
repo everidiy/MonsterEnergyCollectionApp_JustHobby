@@ -1,4 +1,5 @@
 ﻿using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.Windows;
 
 namespace MonsterEnergyCollectionApp
@@ -15,17 +16,23 @@ namespace MonsterEnergyCollectionApp
             _monsters = collection;
             MonstersListBox.ItemsSource = _monsters;
 
-            CountQunatityAndPrices();
+            _monsters.CollectionChanged += Monsters_CollectionChanged;
+            this.Loaded += (s, e) => CountQuantityAndPrices();
         }
 
         private void ReloadBtn_Click(object sender, RoutedEventArgs e)
         {
             MonstersListBox.Items.Refresh();
 
-            CountQunatityAndPrices();
+            CountQuantityAndPrices();
         }
 
-        private void CountQunatityAndPrices()
+        private void Monsters_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+        {
+            CountQuantityAndPrices();
+        }
+
+        private void CountQuantityAndPrices()
         {
             MonstersCountValue.Text = _monsters.Count.ToString() + " шт";   
 

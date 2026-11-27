@@ -9,15 +9,15 @@ namespace MonsterEnergyCollectionApp
 {
     public partial class Add : Window
     {
-        private RatingTable ratingTable;
+        private Window window;
 
         private ObservableCollection<Monster> _monsters = new ObservableCollection<Monster>();
 
-        public Add(ObservableCollection<Monster> collection, RatingTable ratingTable)
+        public Add(ObservableCollection<Monster> collection, Window window)
         {
             InitializeComponent();
 
-            this.ratingTable = ratingTable;
+            this.window = window;
             _monsters = collection;
         }
 
@@ -25,7 +25,7 @@ namespace MonsterEnergyCollectionApp
         {
             this.Hide();
 
-            Application.Current.MainWindow.Show();
+            window.Show();
         }
 
         private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
@@ -152,7 +152,11 @@ namespace MonsterEnergyCollectionApp
             };
 
             _monsters.Add(newMonster);
-            ratingTable.AddObjectToTier(newMonster);
+
+            if (window is RatingTable ratingTableWindow)
+            {
+                ratingTableWindow.AddObjectToTier(newMonster);
+            }
 
             PriceValue.Text = string.Empty;
             NameValue.Text = string.Empty;

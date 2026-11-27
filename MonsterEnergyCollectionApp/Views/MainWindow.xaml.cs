@@ -24,7 +24,7 @@ namespace MonsterEnergyCollectionApp
             MonstersCollection = new ObservableCollection<Monster>();
 
             ratingTable = new RatingTable(MonstersCollection);
-            addWindow = new Add(MonstersCollection, ratingTable);
+            addWindow = new Add(MonstersCollection, this);
             galleryWindow = new Gallery(MonstersCollection);
 
             LoadData();
@@ -225,8 +225,10 @@ namespace MonsterEnergyCollectionApp
 
         private void EditBtn_Click(object sender, RoutedEventArgs e)
         {
-            editWindow = new Edit(MonstersCollection[MonstersCollection.Count - 1], MonstersCollection);
+            editWindow = new Edit(MonstersCollection[MonstersCollection.Count - 1], MonstersCollection, this);
             editWindow.Show();
+
+            this.Hide();
         }
 
         private void GalleryBtn_Click(object sender, RoutedEventArgs e)

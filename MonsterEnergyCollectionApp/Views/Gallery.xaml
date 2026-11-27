@@ -365,7 +365,6 @@
                     <StackPanel
                         Orientation="Horizontal">
 
-                        <!-- Новая ячейка (текст) слева от количества -->
                         <TextBlock
                             x:Name="MonstersPricesValue"
                             Text="0 ₽"

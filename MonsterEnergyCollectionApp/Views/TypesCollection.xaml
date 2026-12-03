@@ -374,7 +374,8 @@
 
             <ListBox
                 x:Name="TypesListBox"
-                Margin="21,16,21,16">
+                Margin="21,16,21,16"
+                VerticalAlignment="Top">
 
                 <ListBox.ItemsPanel>
                     <ItemsPanelTemplate>
@@ -382,12 +383,6 @@
                             Columns="3" />
                     </ItemsPanelTemplate>
                 </ListBox.ItemsPanel>
-
-                <ListBox.ItemTemplate>
-                    <DataTemplate>
-                        <local:SeriesCard />
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
 
                 <ListBox.ItemContainerStyle>
                     <Style

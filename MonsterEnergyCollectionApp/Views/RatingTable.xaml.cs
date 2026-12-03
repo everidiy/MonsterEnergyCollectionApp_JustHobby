@@ -118,7 +118,7 @@ namespace MonsterEnergyCollectionApp
         {
             foreach (var row in TierRows)
             {
-                row.Images.Clear();
+                row.Monsters.Clear();
             }
 
             using IDbConnection db = new SqliteConnection(connectionStr);
@@ -141,7 +141,14 @@ namespace MonsterEnergyCollectionApp
 
                 var row = TierRows.FirstOrDefault(r => r.RatingName == rating.ToString());
 
-                row?.Images.Add(bitmap);
+                if (row != null)
+                {
+                    row.Monsters.Add(new TierMonsterItem
+                    {
+                        Monster = monster,
+                        Image = bitmap
+                    });
+                }
             }
         }
 
@@ -163,7 +170,11 @@ namespace MonsterEnergyCollectionApp
 
                 if (bitmap != null)
                 {
-                    row.Images.Add(bitmap);
+                    row.Monsters.Add(new TierMonsterItem
+                    {
+                        Monster = monster,
+                        Image = bitmap
+                    });
                 }
             }
 

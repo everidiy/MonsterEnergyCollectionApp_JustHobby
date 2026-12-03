@@ -5,6 +5,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:local="clr-namespace:MonsterEnergyCollectionApp"
+    xmlns:views="clr-namespace:MonsterEnergyCollectionApp.Views"
     mc:Ignorable="d"
     Title="Таблица рейтингов"
     Closing="Window_Closing"
@@ -437,7 +438,7 @@
                                         <!-- CAN IMAGES -->
                                         <ItemsControl
                                             Grid.Column="1"
-                                            ItemsSource="{Binding Images}"
+                                            ItemsSource="{Binding Monsters}"
                                             Margin="8,4">
 
                                             <ItemsControl.ItemsPanel>
@@ -451,16 +452,42 @@
                                                 <DataTemplate>
 
                                                     <Border
+                                                        ToolTipService.InitialShowDelay="100"
                                                         Background="#101010"
                                                         BorderBrush="#354438"
                                                         BorderThickness="1"
                                                         CornerRadius="5"
                                                         Padding="2"
-                                                        Margin="2">
+                                                        Margin="2"
+                                                        Cursor="Hand">
 
+                                                        <!-- HOVER CARD -->
+                                                        <Border.ToolTip>
+                                                            <ToolTip
+                                                                Placement="Right"
+                                                                HasDropShadow="False"
+                                                                Background="Transparent"
+                                                                BorderThickness="0"
+                                                                Padding="0"
+                                                                DataContext="{Binding PlacementTarget.DataContext.Monster,
+                                                                RelativeSource={RelativeSource Self}}">
+
+                                                                <ToolTip.Template>
+                                                                    <ControlTemplate
+                                                                        TargetType="ToolTip">
+                                                                        <ContentPresenter />
+                                                                    </ControlTemplate>
+                                                                </ToolTip.Template>
+
+                                                                <views:RatingInfoCard />
+
+                                                            </ToolTip>
+                                                        </Border.ToolTip>
+
+                                                        <!-- MONSTER IMAGE -->
                                                         <Image
                                                             Style="{StaticResource TierImageStyle}"
-                                                            Source="{Binding}" />
+                                                            Source="{Binding Image}" />
 
                                                     </Border>
 

@@ -56,8 +56,12 @@ namespace MonsterEnergyCollectionApp
             galleryWindow = new Gallery(MonstersCollection);
             typesCollection = new TypesCollection(MonstersCollection);
 
+            ContentGrid.Visibility = MonstersCollection.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+
             MonstersCollection.CollectionChanged += (s, e) =>
             {
+                ContentGrid.Visibility = MonstersCollection.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+
                 CountTastySimpleYukyMonsters();
                 MonsterVault_Main.Text = MonstersCollection.Count.ToString();
                 GetLastMonsterFromCollection();
@@ -145,11 +149,11 @@ namespace MonsterEnergyCollectionApp
                 if (!string.IsNullOrEmpty(monster.Image) && monster.Image != "-" && File.Exists(monster.Image))
                 {
                     BitmapImage bitmap = new BitmapImage(new Uri(monster.Image, UriKind.Absolute));
-                    LastMonsterImage.Source = bitmap;
+                    LastMonsterImage.ImageSource = bitmap;
                 }
                 else
                 {
-                    LastMonsterImage.Source = null;
+                    LastMonsterImage.ImageSource = null;
                 }
 
                 TestImg.Text = string.Empty;
@@ -158,7 +162,7 @@ namespace MonsterEnergyCollectionApp
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Ошибка декодирования картинки: {ex.Message}");
-                LastMonsterImage.Source = null;
+                LastMonsterImage.ImageSource = null;
                 MessageBox.Show($"Ошибка сохранения в БД: {ex.Message}\n{ex.StackTrace}");
             }
         }

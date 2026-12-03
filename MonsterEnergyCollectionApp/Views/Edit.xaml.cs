@@ -245,8 +245,7 @@ namespace MonsterEnergyCollectionApp
                     Taste = @Taste,
                     Price = @Price,
                     Mark = @Mark,
-                    Date = @Date,
-                    Design = @Design
+                    Date = @Date
                 WHERE MonsterId = @MonsterId;
                 """;
 

@@ -194,9 +194,9 @@ namespace MonsterEnergyCollectionApp
 
                 string insertQuery = """
                     INSERT INTO Monsters
-                    (Image, Name, Number, Type, Price, Taste, Mark, Date, Design)
+                    (Image, Name, Number, Type, Price, Taste, Mark, Date)
                     VALUES
-                    (@Image, @Name, @Number, @Type, @Price, @Taste, @Mark, @Date, @Design);
+                    (@Image, @Name, @Number, @Type, @Price, @Taste, @Mark, @Date);
 
                     SELECT last_insert_rowid();
                     """;

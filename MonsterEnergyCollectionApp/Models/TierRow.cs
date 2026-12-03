@@ -8,6 +8,6 @@ namespace MonsterEnergyCollectionApp
         public string RatingName { get; set; }
         public string BackgroundColor { get; set; } 
 
-        public ObservableCollection<BitmapImage> Images { get; set; } = new ObservableCollection<BitmapImage>();
+        public ObservableCollection<TierMonsterItem> Monsters { get; set; } = new ObservableCollection<TierMonsterItem>();
     }
 }

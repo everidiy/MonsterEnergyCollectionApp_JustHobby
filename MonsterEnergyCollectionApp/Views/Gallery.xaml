@@ -404,6 +404,7 @@
             Background="Transparent"
             BorderThickness="0"
             Margin="21,14"
+            VerticalAlignment="Top"
             ScrollViewer.VerticalScrollBarVisibility="Auto"
             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
 

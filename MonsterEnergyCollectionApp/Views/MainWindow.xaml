@@ -11,7 +11,7 @@
     Closing="Window_Closing"
     Title="Главное меню"
     Height="740"
-    Width="950"
+    Width="1100"
     Background="#0B0F0D">
 
     <Window.Resources>
@@ -470,7 +470,7 @@
             </StackPanel>
 
             <!-- CONTENT -->
-            <Grid
+            <Grid x:Name="ContentGrid"
                 Grid.Column="1">
                 <Grid.RowDefinitions>
                     <RowDefinition
@@ -514,14 +514,16 @@
                             Grid.Column="0"
                             Margin="18"
                             CornerRadius="12"
-                            Background="#0B100D"
                             BorderBrush="#29372F"
                             BorderThickness="1">
-                            <Grid>
-                                <Image
+
+                            <Border.Background>
+                                <ImageBrush
                                     x:Name="LastMonsterImage"
                                     Stretch="UniformToFill" />
+                            </Border.Background>
 
+                            <Grid>
                                 <StackPanel
                                     VerticalAlignment="Center"
                                     HorizontalAlignment="Center">
@@ -549,7 +551,7 @@
                             <TextBlock
                                 Text="ПОСЛЕДНИЙ МОНСТР"
                                 Foreground="#10B981"
-                                FontSize="10"
+                                FontSize="18"
                                 FontWeight="Bold" />
 
                             <TextBlock

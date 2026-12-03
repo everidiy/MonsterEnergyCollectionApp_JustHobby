@@ -11,13 +11,6 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<Compile Remove="Images\**" />
-		<EmbeddedResource Remove="Images\**" />
-		<None Remove="Images\**" />
-		<Page Remove="Images\**" />
-	</ItemGroup>
-
-	<ItemGroup>
 		<None Remove="Resources\monster-energy.ico" />
 	</ItemGroup>
 
@@ -40,6 +33,27 @@
 		<Resource Include="Resources\monster-energy.ico">
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 		</Resource>
+	</ItemGroup>
+
+	<ItemGroup>
+	  <None Update="TypeAvatars\Classic.png">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="TypeAvatars\Java.png">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="TypeAvatars\Juiced.png">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="TypeAvatars\Nitro.png">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="TypeAvatars\Punch.png">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="TypeAvatars\Ultra.png">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
 	</ItemGroup>
 
 </Project>

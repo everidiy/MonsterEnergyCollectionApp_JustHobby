@@ -30,6 +30,7 @@
                 <Grid>
 
                     <Image
+                        x:Name="TypeImage"
                         Source="{Binding Image}"
                         Stretch="Uniform"
                         Margin="5"

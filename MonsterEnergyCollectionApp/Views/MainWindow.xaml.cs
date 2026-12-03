@@ -23,15 +23,32 @@ namespace MonsterEnergyCollectionApp
 
         public enum Types
         {
-            Ultra,
+            // Big Types
             Classic,
-            Nitro,
+            Ultra,
             Juiced,
             Punch,
-            VR46,
-            Reserved,
-            Rehub,
             Java,
+            Rehab,
+
+            // Small Types (Current)
+            Nitro,
+            Reserve,
+            Hydro,
+            DragonTea,
+            KillerBrew,
+            TourWater,
+            Import,
+
+            // Small Types (Discontinued / Archive)
+            Maxx,
+            ExtraStrength,
+            Muscle,
+            Mutant,
+            Shots,
+            Unleaded,
+
+            // Unknown Type
             Unknown
         }
 

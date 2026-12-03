@@ -10,7 +10,7 @@
     Closing="Window_Closing"
     Title="Собранные коллекции по типу"
     Height="1000"
-    Width="800"
+    Width="850"
     ResizeMode="NoResize"
     Background="#0B0F0D">
 
@@ -374,8 +374,10 @@
 
             <ListBox
                 x:Name="TypesListBox"
-                Margin="21,16,21,16"
-                VerticalAlignment="Top">
+                Margin="13,8,13,8"
+                VerticalAlignment="Top"
+                Background="Transparent"
+                BorderThickness="0">
 
                 <ListBox.ItemsPanel>
                     <ItemsPanelTemplate>
@@ -398,13 +400,14 @@
                             Value="0" />
                         <Setter
                             Property="Margin"
-                            Value="0" />
+                            Value="4" />
                         <Setter
                             Property="Template">
                             <Setter.Value>
                                 <ControlTemplate
                                     TargetType="ListBoxItem">
-                                    <ContentPresenter />
+                                    <ContentPresenter
+                                        Margin="{TemplateBinding Margin}" />
                                 </ControlTemplate>
                             </Setter.Value>
                         </Setter>

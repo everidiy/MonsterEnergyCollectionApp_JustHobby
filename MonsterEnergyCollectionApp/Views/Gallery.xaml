@@ -10,10 +10,12 @@
     Closing="Window_Closing"
     Title="Галерея монстров"
     Height="1000"
-    Width="800">
+    Width="800"
+    ResizeMode="NoResize"
+    FontFamily="Segoe UI">
 
     <Grid
-        Background="#0D0D0D">
+        Background="#0B0F0D">
 
         <Grid.Resources>
 
@@ -21,13 +23,13 @@
                 TargetType="Button">
                 <Setter
                     Property="Background"
-                    Value="#191919" />
+                    Value="#171D19" />
                 <Setter
                     Property="Foreground"
-                    Value="#E5E7EB" />
+                    Value="#E5EEE8" />
                 <Setter
                     Property="BorderBrush"
-                    Value="#303030" />
+                    Value="#354438" />
                 <Setter
                     Property="BorderThickness"
                     Value="1" />
@@ -56,11 +58,11 @@
                                     <Setter
                                         TargetName="ButtonBorder"
                                         Property="Background"
-                                        Value="#252525" />
+                                        Value="#202B24" />
                                     <Setter
                                         TargetName="ButtonBorder"
                                         Property="BorderBrush"
-                                        Value="#444444" />
+                                        Value="#46564B" />
                                 </Trigger>
                                 <Trigger
                                     Property="IsPressed"
@@ -299,8 +301,8 @@
 
         <Border
             Grid.Row="0"
-            Background="#151515"
-            BorderBrush="#292929"
+            Background="#111713"
+            BorderBrush="#29372F"
             BorderThickness="0,0,0,1">
 
             <Grid
@@ -322,9 +324,9 @@
                     Height="40"
                     Width="90"
                     Content="←  Назад"
-                    Background="#191919"
+                    Background="#171D19"
                     Foreground="White"
-                    BorderBrush="#303030"
+                    BorderBrush="#354438"
                     BorderThickness="1"
                     Cursor="Hand"
                     Click="GoBack_Click" />
@@ -335,9 +337,9 @@
                     Width="40"
                     Margin="5, 0, 0, 0"
                     Content="↻"
-                    Background="#191919"
+                    Background="#171D19"
                     Foreground="White"
-                    BorderBrush="#303030"
+                    BorderBrush="#354438"
                     BorderThickness="1"
                     Cursor="Hand"
                     Click="ReloadBtn_Click" />

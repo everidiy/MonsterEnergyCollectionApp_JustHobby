@@ -1,6 +1,6 @@
-﻿using Microsoft.Data.Sqlite;
+﻿using Dapper;
+using Microsoft.Data.Sqlite;
 using Microsoft.Win32;
-using Dapper;
 using System.Collections.ObjectModel;
 using System.Data;
 using System.Globalization;
@@ -8,16 +8,19 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media.Imaging;
+using static MonsterEnergyCollectionApp.MainWindow;
 
 namespace MonsterEnergyCollectionApp
 {
     public partial class Edit : Window
     {
         private readonly Monster _monster;
-        private ObservableCollection<Monster> _monsters = new ObservableCollection<Monster>();
+        private readonly ObservableCollection<Monster> _monsters;
+        private readonly Window window;
+
         private string tempImgStr = string.Empty;
 
-        private Window window;
+        private readonly string connectionStr;
 
         public Edit(Monster monster, ObservableCollection<Monster> monsters, Window window)
         {
@@ -27,12 +30,20 @@ namespace MonsterEnergyCollectionApp
             _monsters = monsters;
             this.window = window;
 
-            this.Loaded += Edit_Loaded;
+            string directoryPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "monstersData");
+
+            Directory.CreateDirectory(directoryPath);
+
+            string dbPath = Path.Combine(directoryPath, "MonsterEnergy.db");
+
+            connectionStr = $"Data Source={dbPath};";
+
+            Loaded += Edit_Loaded;
         }
 
         private void Edit_Loaded(object sender, RoutedEventArgs e)
         {
-            this.Loaded -= Edit_Loaded;
+            Loaded -= Edit_Loaded;
             LoadMonsterData();
         }
 
@@ -40,26 +51,21 @@ namespace MonsterEnergyCollectionApp
         {
             EditNameValue.Text = _monster.Name;
 
-            EditPriceValue.Text = _monster.Price.ToString(
-                CultureInfo.InvariantCulture);
+            EditPriceValue.Text = _monster.Price.ToString(CultureInfo.InvariantCulture);
 
-            EditTypesValue.Text = _monster.Type;
+            EditTypesValue.Text = _monster.Type.ToString();
 
             EditMonsterDateValue.SelectedDate =
                 DateTime.TryParseExact(
-                    _monster.Date,
-                    "dd.MM.yyyy",
+                    _monster.Date, "dd.MM.yyyy",
                     CultureInfo.InvariantCulture,
                     DateTimeStyles.None,
                     out DateTime date)
-                ? date
-                : null;
+                    ? date : null;
 
             SelectComboBoxItem(EditMarksValue, _monster.Mark.ToString());
-            SelectComboBoxItem(EditDesignValue, _monster.Design);
 
-            if (!string.IsNullOrWhiteSpace(_monster.Image) &&
-                File.Exists(_monster.Image))
+            if (!string.IsNullOrWhiteSpace(_monster.Image) && File.Exists(_monster.Image))
             {
                 ShowImage(_monster.Image);
             }
@@ -69,7 +75,7 @@ namespace MonsterEnergyCollectionApp
         {
             foreach (ComboBoxItem item in comboBox.Items)
             {
-                if (item.Content.ToString() == value)
+                if (item.Content?.ToString() == value)
                 {
                     comboBox.SelectedItem = item;
                     return;
@@ -83,30 +89,30 @@ namespace MonsterEnergyCollectionApp
         {
             try
             {
-                Button btn = EditImageBtn;
-                Image imgElement = btn.Template.FindName("SelectedMonsterImage", btn) as Image;
-                StackPanel promptElement = btn.Template.FindName("UploadPrompt", btn) as StackPanel;
+                Image imgElement = EditImageBtn.Template.FindName("SelectedMonsterImage", EditImageBtn) as Image;
 
-                if (imgElement != null && promptElement != null)
-                {
-                    string absolutePath = Path.GetFullPath(path);
+                StackPanel promptElement = EditImageBtn.Template.FindName("UploadPrompt", EditImageBtn) as StackPanel;
 
-                    if (!File.Exists(absolutePath)) return;
+                if (imgElement == null || promptElement == null)
+                    return;
 
-                    BitmapImage bitmap = new BitmapImage();
-                    bitmap.BeginInit();
-                    bitmap.UriSource = new Uri(absolutePath, UriKind.Absolute);
-                    bitmap.CacheOption = BitmapCacheOption.OnLoad;
-                    bitmap.EndInit();
-                    bitmap.Freeze();
+                if (!File.Exists(path))
+                    return;
 
-                    imgElement.Source = bitmap;
-                    promptElement.Visibility = Visibility.Collapsed;
-                }
+                BitmapImage bitmap = new BitmapImage();
+
+                bitmap.BeginInit();
+                bitmap.UriSource = new Uri(Path.GetFullPath(path));
+                bitmap.CacheOption = BitmapCacheOption.OnLoad;
+                bitmap.EndInit();
+                bitmap.Freeze();
+
+                imgElement.Source = bitmap;
+                promptElement.Visibility = Visibility.Collapsed;
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Не удалось загрузить изображение: {ex.Message}", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show($"Не удалось загрузить изображение: {ex.Message}");
             }
         }
 
@@ -128,14 +134,16 @@ namespace MonsterEnergyCollectionApp
                     if (sender is Button btn)
                     {
                         Image imgElement = btn.Template.FindName("SelectedMonsterImage", btn) as Image;
+
                         StackPanel promptElement = btn.Template.FindName("UploadPrompt", btn) as StackPanel;
 
                         if (imgElement != null && promptElement != null)
                         {
                             BitmapImage bitmap = new BitmapImage();
+
                             bitmap.BeginInit();
-                            bitmap.UriSource = new Uri(tempImgStr, UriKind.Absolute);
-                            bitmap.CacheOption = BitmapCacheOption.None; // Синхронизируем настройки
+                            bitmap.UriSource = new Uri(tempImgStr);
+                            bitmap.CacheOption = BitmapCacheOption.OnLoad;
                             bitmap.EndInit();
                             bitmap.Freeze();
 
@@ -146,30 +154,26 @@ namespace MonsterEnergyCollectionApp
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"Ошибка при загрузке изображения: {ex.Message}", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                    MessageBox.Show($"Ошибка загрузки изображения: {ex.Message}");
                 }
             }
         }
 
         private void SaveChanges_Click(object sender, RoutedEventArgs e)
         {
-            // Вспомогательная функция для безопасного извлечения текста из ComboBox в WPF
-            string GetComboBoxText(ComboBox comboBox)
-            {
-                if (comboBox == null) return "";
-                if (comboBox.SelectedItem is ComboBoxItem item)
-                {
-                    return item.Content?.ToString()?.Trim() ?? "";
-                }
-                return comboBox.SelectedItem?.ToString()?.Trim() ?? comboBox.Text?.Trim() ?? "";
-            }
-
-            string type = EditTypesValue.Text.Trim();
             string name = EditNameValue.Text.Trim();
+            string type = EditTypesValue.Text.Trim();
 
             if (string.IsNullOrWhiteSpace(name))
             {
                 MessageBox.Show("Введите название монстра.");
+                return;
+            }
+
+            if (!Enum.TryParse(type, out Types monsterType) ||
+                monsterType == Types.Unknown)
+            {
+                MessageBox.Show("Выберите корректный тип монстра.");
                 return;
             }
 
@@ -183,35 +187,30 @@ namespace MonsterEnergyCollectionApp
                 return;
             }
 
-            int mark = int.Parse(GetComboBoxText(EditMarksValue));
-            string design = GetComboBoxText(EditDesignValue);
-
-            if (mark < 1 || mark > 10)
+            if (EditMarksValue.SelectedItem is not ComboBoxItem selectedMark ||
+                !int.TryParse(selectedMark.Content?.ToString(), out int mark) ||
+                mark < 1 || mark > 10)
             {
                 MessageBox.Show("Выберите оценку от 1 до 10.");
                 return;
             }
 
-            string taste = mark > 7
-                ? "Вкусный"
-                : mark > 4
-                    ? "Обычный"
-                    : "Ужасный";
+            string taste = mark > 7 ? "Вкусный" : mark > 4 ? "Обычный" : "Ужасный";
 
             string savedImagePath = _monster.Image;
 
+            // Копируем новое изображение, если оно выбрано
             if (!string.IsNullOrWhiteSpace(tempImgStr))
             {
                 try
                 {
-                    string targetFolder = Path.Combine(
-                        AppDomain.CurrentDomain.BaseDirectory,
-                        "Images");
+                    string targetFolder = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Images");
 
                     Directory.CreateDirectory(targetFolder);
 
                     string extension = Path.GetExtension(tempImgStr);
                     string fileName = Guid.NewGuid() + extension;
+
                     string finalPath = Path.Combine(targetFolder, fileName);
 
                     File.Copy(tempImgStr, finalPath);
@@ -220,99 +219,80 @@ namespace MonsterEnergyCollectionApp
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(
-                        $"Не удалось сохранить изображение: {ex.Message}");
+                    MessageBox.Show($"Не удалось сохранить изображение: {ex.Message}");
                     return;
                 }
             }
 
-            _monster.Image = savedImagePath;
-            _monster.Name = name;
-            _monster.Type = string.IsNullOrWhiteSpace(type) ? "—" : type;
-            _monster.Taste = taste;
-            _monster.Price = price;
-            _monster.Mark = mark;
-            _monster.Date = EditMonsterDateValue.SelectedDate?.ToString("dd.MM.yyyy") ?? "—";
-            _monster.Design = string.IsNullOrWhiteSpace(design) ? "—" : design;
+            // Создаём параметры, не изменяя исходный объект заранее
+            var parameters = new
+            {
+                Image = savedImagePath,
+                Name = name,
+                Type = monsterType.ToString(),
+                Taste = taste,
+                Price = price,
+                Mark = mark,
+                Date = EditMonsterDateValue.SelectedDate?.ToString("dd.MM.yyyy") ?? "—"
+            };
 
-            string directoryPath = Path.Combine(
-                AppDomain.CurrentDomain.BaseDirectory,
-                "monstersData");
-
-            Directory.CreateDirectory(directoryPath);
-
-            string dbPath = Path.Combine(directoryPath, "MonsterEnergy.db");
-            string connectionStr = $"Data Source={dbPath};";
+            string updateQuery = """
+                UPDATE Monsters
+                SET
+                    Image = @Image,
+                    Name = @Name,
+                    Type = @Type,
+                    Taste = @Taste,
+                    Price = @Price,
+                    Mark = @Mark,
+                    Date = @Date,
+                    Design = @Design
+                WHERE MonsterId = @MonsterId;
+                """;
 
             try
             {
                 using IDbConnection db = new SqliteConnection(connectionStr);
+
                 db.Open();
 
-                using var transaction = db.BeginTransaction();
-
-                string updateQuery = """
-            UPDATE Monsters
-            SET
-                Image = @Image,
-                Name = @Name,
-                Type = @Type,
-                Taste = @Taste,
-                Price = @Price,
-                Mark = @Mark,
-                Date = @Date,
-                Design = @Design
-            WHERE MonsterId = @MonsterId;
-            """;
-
-                var parameters = new
-                {
-                    _monster.Image,
-                    _monster.Name,
-                    _monster.Type,
-                    _monster.Taste,
-                    _monster.Price,
-                    _monster.Mark,
-                    _monster.Date,
-                    _monster.Design, // Убедитесь, что в классе свойство называется именно 'Design' с большой буквы
-                    _monster.MonsterId
-                };
-
-                int rowsAffected = db.Execute(
-                    updateQuery,
-                    parameters,
-                    transaction);
+                int rowsAffected = db.Execute(updateQuery, parameters);
 
                 if (rowsAffected == 0)
                 {
-                    transaction.Rollback();
-                    MessageBox.Show(
-                        $"Монстр с ID {_monster.MonsterId} не найден в базе данных. Изменения не сохранены.");
+                    MessageBox.Show($"Монстр с ID {_monster.MonsterId} не найден в БД.");
+
                     return;
                 }
 
-                transaction.Commit();
-                Close();
+                // Обновляем объект только после успешного UPDATE
+                _monster.Image = parameters.Image;
+                _monster.Name = parameters.Name;
+                _monster.Type = monsterType;
+                _monster.Taste = parameters.Taste;
+                _monster.Price = parameters.Price;
+                _monster.Mark = parameters.Mark;
+                _monster.Date = parameters.Date;
+
+                Hide();
+                window.Show();
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Ошибка при обновлении базы данных:\n{ex.Message}\n\nStack Trace:\n{ex.StackTrace}");
+                MessageBox.Show($"Ошибка обновления SQLite:\n{ex.Message}", "Database Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
-
-            window.Show();
         }
-
 
         private void GoBack_Click(object sender, RoutedEventArgs e)
         {
+            Hide();
             window.Show();
-
-            this.Hide();
         }
 
         private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
-            this.Hide();
+            e.Cancel = true;
+            Hide();
         }
     }
 }

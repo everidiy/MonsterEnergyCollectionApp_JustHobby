@@ -1,9 +1,14 @@
-﻿using Microsoft.Win32;
+﻿using Dapper;
+using Microsoft.Data.Sqlite;
+using Microsoft.Win32;
 using System.Collections.ObjectModel;
+using System.Data;
+using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media.Imaging;
+using static MonsterEnergyCollectionApp.MainWindow;
 
 namespace MonsterEnergyCollectionApp
 {
@@ -13,18 +18,29 @@ namespace MonsterEnergyCollectionApp
 
         private ObservableCollection<Monster> _monsters = new ObservableCollection<Monster>();
 
+        private readonly string connectionStr;
+
+        private string tempImgStr = string.Empty;
+
         public Add(ObservableCollection<Monster> collection, Window window)
         {
             InitializeComponent();
 
             this.window = window;
             _monsters = collection;
+
+            string baseDirectory = AppDomain.CurrentDomain.BaseDirectory;
+            string directoryPath = Path.Combine(baseDirectory, "monstersData");
+
+            Directory.CreateDirectory(directoryPath);
+
+            string dbPath = Path.Combine(directoryPath, "MonsterEnergy.db");
+            connectionStr = $"Data Source={dbPath};";
         }
 
         private void GoBack_Click(object sender, RoutedEventArgs e)
         {
-            this.Hide();
-
+            Hide();
             window.Show();
         }
 
@@ -33,72 +49,96 @@ namespace MonsterEnergyCollectionApp
             Environment.Exit(0);
         }
 
-        private string tempImgStr = string.Empty;
-
         [STAThread]
         private void AddImageButton_Click(object sender, RoutedEventArgs e)
         {
-            OpenFileDialog openFileDialog = new OpenFileDialog();
+            OpenFileDialog openFileDialog = new OpenFileDialog
             {
-                openFileDialog.InitialDirectory = "c:\\";
-                openFileDialog.Filter = "Изображения (*.jpg;*.jpeg;*.png;*.bmp;*.heic)|*.jpg;*.jpeg;*.png;*.bmp;*.heic|Все файлы (*.*)|*.*";
-                openFileDialog.FilterIndex = 1;
-                openFileDialog.RestoreDirectory = true;
+                InitialDirectory = "C:\\",
+                Filter = "Изображения (*.jpg;*.jpeg;*.png;*.bmp;*.heic)|*.jpg;*.jpeg;*.png;*.bmp;*.heic|Все файлы (*.*)|*.*",
+                FilterIndex = 1,
+                RestoreDirectory = true
+            };
 
-                if (openFileDialog.ShowDialog() == true)
+            if (openFileDialog.ShowDialog() == true)
+            {
+                tempImgStr = openFileDialog.FileName;
+
+                try
                 {
-                    tempImgStr = openFileDialog.FileName;
+                    Button btn = (Button)sender;
 
-                    try
+                    Image imgElement = btn.Template.FindName("SelectedMonsterImage", btn) as Image;
+
+                    StackPanel promptElement = btn.Template.FindName("UploadPrompt", btn) as StackPanel;
+
+                    if (imgElement != null && promptElement != null)
                     {
-                        Button btn = (Button)sender;
+                        BitmapImage bitmap = new BitmapImage();
 
-                        Image imgElement = btn.Template.FindName("SelectedMonsterImage", btn) as Image;
-                        StackPanel promptElement = btn.Template.FindName("UploadPrompt", btn) as StackPanel;
+                        bitmap.BeginInit();
+                        bitmap.UriSource = new Uri(tempImgStr);
+                        bitmap.CacheOption = BitmapCacheOption.OnLoad;
+                        bitmap.EndInit();
+                        bitmap.Freeze();
 
-                        if (imgElement != null && promptElement != null)
-                        {
-                            BitmapImage bitmap = new BitmapImage(new Uri(tempImgStr));
-                            imgElement.Source = bitmap;
-                            promptElement.Visibility = Visibility.Collapsed;
-                        }
+                        imgElement.Source = bitmap;
+                        promptElement.Visibility = Visibility.Collapsed;
                     }
-                    catch (Exception ex)
-                    {
-                        Console.WriteLine($"Ошибка при чтении или кодировании файла: {ex.Message}");
-                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Ошибка загрузки изображения: {ex.Message}");
                 }
             }
         }
 
         private void AddNewMonster_Click(object sender, RoutedEventArgs e)
         {
-            string priceText = PriceValue.Text.Replace('.', ',');
-            if (!double.TryParse(priceText, out double price))
+            // Проверка названия
+            string name = NameValue.Text.Trim();
+
+            if (string.IsNullOrWhiteSpace(name))
             {
-                price = 0;
+                MessageBox.Show("Введите название монстра!");
+                return;
             }
 
+            // Проверка типа
             string type = TypesValue.Text.Trim();
-            string mark = string.Empty;
-            string taste = string.Empty;
-            string design = string.Empty;
 
-            if (MarksValue.SelectedItem is ComboBoxItem selectedMark)
+            if (!Enum.TryParse(type, out Types monsterType) || monsterType == Types.Unknown)
             {
-                mark = selectedMark.Content.ToString() ?? "-";
+                MessageBox.Show("Выберите корректный тип монстра!");
+                return;
             }
 
-            if (DesignValue.SelectedItem is ComboBoxItem selectedDesign)
+            // Проверка оценки
+            if (MarksValue.SelectedItem is not ComboBoxItem selectedMark ||
+                !int.TryParse(selectedMark.Content.ToString(), out int mark) ||
+                mark < 1 || mark > 10)
             {
-                design = selectedDesign.Content.ToString() ?? "-";
+                MessageBox.Show("Выберите оценку от 1 до 10!");
+                return;
             }
 
-            if (int.Parse(mark) > 7)
+            // Проверка цены
+            string priceText = PriceValue.Text.Trim().Replace(',', '.');
+
+            if (!double.TryParse(priceText, NumberStyles.Any, CultureInfo.InvariantCulture, out double price) || price < 0)
+            {
+                MessageBox.Show("Введите корректную цену!");
+                return;
+            }
+
+            // Определение вкуса
+            string taste;
+
+            if (mark > 7)
             {
                 taste = "Вкусный";
             }
-            else if (int.Parse(mark) > 4 && int.Parse(mark) < 8)
+            else if (mark > 4)
             {
                 taste = "Обычный";
             }
@@ -107,67 +147,109 @@ namespace MonsterEnergyCollectionApp
                 taste = "Ужасный";
             }
 
-            string savedImagePath = "";
+            // Сохранение изображения
+            string savedImagePath = "-";
 
             if (!string.IsNullOrEmpty(tempImgStr) && File.Exists(tempImgStr))
             {
                 try
                 {
-                    // Путь к нашей папке Images
                     string targetFolder = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Images");
 
-                    // Получаем расширение файла (например, .jpg или .png)
+                    Directory.CreateDirectory(targetFolder);
+
                     string extension = Path.GetExtension(tempImgStr);
+                    string uniqueFileName = Guid.NewGuid() + extension;
 
-                    // Генерируем уникальное имя файла с помощью Guid (например, "a1b2c3d4...jpg")
-                    string uniqueFileName = Guid.NewGuid().ToString() + extension;
-
-                    // Итоговый путь, куда сохранится картинка
                     string finalPath = Path.Combine(targetFolder, uniqueFileName);
 
-                    // Копируем файл в папку приложения
-                    File.Copy(tempImgStr, finalPath, true);
+                    File.Copy(tempImgStr, finalPath);
 
-                    // В модель монстра сохраняем ИМЕННО этот новый постоянный путь!
                     savedImagePath = finalPath;
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"Не удалось сохранить картинку в папку: {ex.Message}");
-                    savedImagePath = "-";
+                    MessageBox.Show($"Не удалось сохранить изображение: {ex.Message}");
+                    return;
                 }
             }
 
             Monster newMonster = new Monster()
             {
                 Image = savedImagePath,
-                Number = _monsters.Count() + 1,
-                Name = $"Monster Energy {type} " + NameValue.Text.ToString().Trim(),
-                Type = string.IsNullOrEmpty(type) ? "—" : type,
-                Taste = string.IsNullOrEmpty(taste) ? "—" : taste,
+                Number = _monsters.Count + 1,
+                Name = $"Monster Energy {type} {name}",
+                Type = monsterType,
+                Taste = taste,
                 Price = price,
-                Mark = int.Parse(mark),
-                Date = MonsterDateValue.SelectedDate?.ToString("dd.MM.yyyy") ?? "—",
-                Design = string.IsNullOrEmpty(design) ? "-" : design
+                Mark = mark,
+                Date = MonsterDateValue.SelectedDate?.ToString("dd.MM.yyyy") ?? "—"
             };
 
-            _monsters.Add(newMonster);
-
-            if (window is RatingTable ratingTableWindow)
+            try
             {
-                ratingTableWindow.AddObjectToTier(newMonster);
-            }
+                using IDbConnection db = new SqliteConnection(connectionStr);
 
+                db.Open();
+
+                string insertQuery = """
+                    INSERT INTO Monsters
+                    (Image, Name, Number, Type, Price, Taste, Mark, Date, Design)
+                    VALUES
+                    (@Image, @Name, @Number, @Type, @Price, @Taste, @Mark, @Date, @Design);
+
+                    SELECT last_insert_rowid();
+                    """;
+
+                long monsterId = db.ExecuteScalar<long>(insertQuery,
+                    new
+                    {
+                        newMonster.Image,
+                        newMonster.Name,
+                        newMonster.Number,
+                        Type = newMonster.Type.ToString(),
+                        newMonster.Price,
+                        newMonster.Taste,
+                        newMonster.Mark,
+                        newMonster.Date
+                    });
+
+                newMonster.MonsterId = (int)monsterId;
+
+                _monsters.Add(newMonster);
+
+                // Обновление рейтинга
+                if (window is RatingTable ratingTableWindow)
+                {
+                    ratingTableWindow.AddObjectToTier(newMonster);
+                }
+                else if (window is MainWindow mainWindow)
+                {
+                    mainWindow.ratingTable.AddObjectToTier(newMonster);
+                }
+
+                ClearFields();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Ошибка сохранения в SQLite: {ex.Message}", "Database Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private void ClearFields()
+        {
             PriceValue.Text = string.Empty;
             NameValue.Text = string.Empty;
 
             TypesValue.SelectedIndex = -1;
             MarksValue.SelectedIndex = -1;
-            DesignValue.SelectedIndex = -1;
 
             MonsterDateValue.SelectedDate = null;
 
-            var imgElement = AddImageBtn.Template.FindName("SelectedMonsterImage", AddImageBtn) as System.Windows.Controls.Image;
+            tempImgStr = string.Empty;
+
+            Image imgElement = AddImageBtn.Template.FindName("SelectedMonsterImage", AddImageBtn) as Image;
+
             StackPanel promptElement = AddImageBtn.Template.FindName("UploadPrompt", AddImageBtn) as StackPanel;
 
             if (imgElement != null && promptElement != null)

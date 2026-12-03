@@ -1,10 +1,9 @@
 ﻿using Dapper;
 using Microsoft.Data.Sqlite;
+using MonsterEnergyCollectionApp.Views;
 using System.Collections.ObjectModel;
 using System.Data;
 using System.IO;
-using System.Net.Http;
-using System.Net.Http.Json;
 using System.Windows;
 using System.Windows.Media.Imaging;
 
@@ -12,16 +11,29 @@ namespace MonsterEnergyCollectionApp
 {
     public partial class MainWindow : Window
     {
-        private static readonly HttpClient _httpClient = new HttpClient
-        {
-            BaseAddress = new Uri("https://localhost:7240/")
-        };
         public ObservableCollection<Monster> MonstersCollection { get; set; }
 
         public Add addWindow;
         public Edit editWindow;
         public Gallery galleryWindow;
         public RatingTable ratingTable;
+        public TypesCollection typesCollection;
+
+        private readonly string connectionStr;
+
+        public enum Types
+        {
+            Ultra,
+            Classic,
+            Nitro,
+            Juiced,
+            Punch,
+            VR46,
+            Reserved,
+            Rehub,
+            Java,
+            Unknown
+        }
 
         public MainWindow()
         {
@@ -29,93 +41,79 @@ namespace MonsterEnergyCollectionApp
 
             MonstersCollection = new ObservableCollection<Monster>();
 
-            ratingTable = new RatingTable(MonstersCollection);
-            addWindow = new Add(MonstersCollection, this);
-            galleryWindow = new Gallery();
+            string baseDirectory = AppDomain.CurrentDomain.BaseDirectory;
+            string directoryPath = Path.Combine(baseDirectory, "monstersData");
+
+            Directory.CreateDirectory(directoryPath);
+
+            string dbPath = Path.Combine(directoryPath, "MonsterEnergy.db");
+            connectionStr = $"Data Source={dbPath};";
 
             LoadData();
 
-            string imagesFolderPath = 
-                Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Images");
+            ratingTable = new RatingTable(MonstersCollection);
+            addWindow = new Add(MonstersCollection, this);
+            galleryWindow = new Gallery(MonstersCollection);
+            typesCollection = new TypesCollection(MonstersCollection);
 
-            if (!Directory.Exists(imagesFolderPath))
+            MonstersCollection.CollectionChanged += (s, e) =>
             {
-                Directory.CreateDirectory(imagesFolderPath);
-            }
+                CountTastySimpleYukyMonsters();
+                MonsterVault_Main.Text = MonstersCollection.Count.ToString();
+                GetLastMonsterFromCollection();
+            };
 
             MonsterVault_Main.Text = MonstersCollection.Count.ToString();
-            MonstersCollection.CollectionChanged += (s, e) => CountTastySimpleYukyMonsters();
-            MonstersCollection.CollectionChanged += (s, e) => MonsterVault_Main.Text = MonstersCollection.Count.ToString();
-            MonstersCollection.CollectionChanged += (s, e) => SaveData();
-            MonstersCollection.CollectionChanged += (s, e) => GetLastMonsterFromCollection();
 
             CountTastySimpleYukyMonsters();
             GetLastMonsterFromCollection();
+        }
+
+        private void LoadData()
+        {
+            using IDbConnection db = new SqliteConnection(connectionStr);
+
+            db.Open();
+
+            string createTableQuery = """
+                CREATE TABLE IF NOT EXISTS Monsters
+                (
+                    MonsterId INTEGER PRIMARY KEY AUTOINCREMENT,
+                    Image TEXT NOT NULL,
+                    Name TEXT NOT NULL,
+                    Number INT NOT NULL,
+                    Type TEXT NOT NULL,
+                    Price NUMERIC NOT NULL CHECK (Price >= 0),
+                    Taste TEXT NOT NULL,
+                    Mark INT NOT NULL CHECK (Mark > 0 AND Mark < 11),
+                    Date DATE NOT NULL
+                );
+                """;
+
+            db.Execute(createTableQuery);
+
+            var monsters = db.Query<Monster>("SELECT * FROM Monsters ORDER BY MonsterId").ToList();
+            MonstersCollection.Clear();
+            foreach (Monster monster in monsters)
+            {
+                MonstersCollection.Add(monster);
+            }
         }
 
         private void ReloadBtn_Click(object sender, RoutedEventArgs e)
         {
-            LoadData();
-
-            MonstersCollection.CollectionChanged += (s, ev) => CountTastySimpleYukyMonsters();
-            MonstersCollection.CollectionChanged += (s, ev) => GetLastMonsterFromCollection();
-            MonstersCollection.CollectionChanged += (s, ev) => MonsterVault_Main.Text = MonstersCollection.Count.ToString();
-            MonstersCollection.CollectionChanged += (s, ev) => SaveData();
-
-            MonsterVault_Main.Text = MonstersCollection.Count.ToString();
-            CountTastySimpleYukyMonsters();
-            GetLastMonsterFromCollection();
-        }
-
-
-        private void SaveData()
-        {
-            string baseDirectory = AppDomain.CurrentDomain.BaseDirectory;
-            string directoryPath = Path.Combine(baseDirectory, "monstersData");
-
-            if (!Directory.Exists(directoryPath))
-            {
-                Directory.CreateDirectory(directoryPath);
-            }
-
-            string dbPath = Path.Combine(directoryPath, "MonsterEnergy.db");
-            string connectionStr = $"Data Source={dbPath};";
-
-            using IDbConnection db = new SqliteConnection(connectionStr);
-            db.Open();
-
-            using var transaction = db.BeginTransaction();
-
             try
             {
-                db.Execute("DELETE FROM Monsters;", transaction);
+                LoadData();
 
-                db.Execute("DELETE FROM sqlite_sequence WHERE name='Monsters';", null, transaction);
+                MonsterVault_Main.Text = MonstersCollection.Count.ToString();
 
-                string insertQuery = """
-                    INSERT INTO Monsters 
-                    (Image, Name, Number, Type, Price, Taste, Mark, Date, Design) 
-                    VALUES (@Image, @Name, @Number, @Type, @Price, @Taste, @Mark, @Date, @Design);
-                    """;
-
-                db.Execute(insertQuery, MonstersCollection, transaction);
-
-                transaction.Commit();
+                CountTastySimpleYukyMonsters();
+                GetLastMonsterFromCollection();
             }
             catch (Exception ex)
             {
-                transaction.Rollback();
-                System.Diagnostics.Debug.WriteLine(ex.Message);
-            }
-        }
-
-        private async void LoadData()
-        {
-            var finalItems = await _httpClient.GetFromJsonAsync<List<Monster>>("api/monsters");
-            MonstersCollection.Clear();
-            foreach (var item in finalItems)
-            {
-                MonstersCollection.Add(item);
+                MessageBox.Show($"Ошибка загрузки данных: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -125,23 +123,24 @@ namespace MonsterEnergyCollectionApp
             {
                 Image = "-",
                 Name = "-",
-                Type = "-",
+                Type = Types.Unknown,
                 Price = 0,
                 Taste = "-",
-                Mark = 1
+                Mark = 0,
+                Date = "-"
             };
 
-            Monster monster = MonstersCollection.Count > 0 ? MonstersCollection[MonstersCollection.Count - 1] : zero;
+            Monster monster = MonstersCollection.Count > 0 ? 
+                MonstersCollection[MonstersCollection.Count - 1] : zero;
 
             LastMonsterMark_Value.Text = monster.Mark + " / 10";
             LastMonsterName_Value.Text = monster.Name;
             LastMonsterPrice_Value.Text = monster.Price.ToString() + " ₽";
             LastMonsterTaste_Value.Text = monster.Taste;
-            LastMonsterType_Value.Text = monster.Type;
+            LastMonsterType_Value.Text = monster.Type.ToString();
             LastMonsterDate_Value.Text = monster.Date;
-            LastMonsterDesign_Value.Text = monster.Design + " / 10";
 
-            try 
+            try
             {
                 if (!string.IsNullOrEmpty(monster.Image) && monster.Image != "-" && File.Exists(monster.Image))
                 {
@@ -215,17 +214,7 @@ namespace MonsterEnergyCollectionApp
 
         private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
-            foreach (var process in System.Diagnostics.Process.GetProcessesByName("MonsterAPI"))
-            {
-                try
-                {
-                    process.Kill();
-                    process.WaitForExit(1000);
-                }
-                catch {}
-            }
-
-            Application.Current.Shutdown();
+            Environment.Exit(0);
         }
 
         private void RatingBtn_Click(object sender, RoutedEventArgs e)
@@ -237,7 +226,9 @@ namespace MonsterEnergyCollectionApp
 
         private void CollectionBtn_Click(object sender, RoutedEventArgs e)
         {
+            typesCollection.Show();
 
+            this.Hide();
         }
     }
 }

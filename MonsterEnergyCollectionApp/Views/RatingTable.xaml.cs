@@ -17,12 +17,20 @@ namespace MonsterEnergyCollectionApp
 
         public ObservableCollection<Monster> MonstersCollection { get; set; }
 
+        private readonly string connectionStr;
+
         public RatingTable(ObservableCollection<Monster> collection)
         {
             InitializeComponent();
 
             MonstersCollection = collection;
             TierRows = new ObservableCollection<TierRow>();
+
+            string baseDirectory = AppDomain.CurrentDomain.BaseDirectory;
+            string directoryPath = Path.Combine(baseDirectory, "monstersData");
+            string dbPath = Path.Combine(directoryPath, "MonsterEnergy.db");
+
+            connectionStr = $"Data Source={dbPath};";
 
             string[] colors =
             {
@@ -49,18 +57,19 @@ namespace MonsterEnergyCollectionApp
 
             DataContext = this;
 
-            this.Loaded += RatingTable_Loaded;
-            this.Loaded += (s, e) => CountQuantityAndPrices();
+            Loaded += RatingTable_Loaded;
         }
 
-        private async void RatingTable_Loaded(object sender, RoutedEventArgs e)
+        private void RatingTable_Loaded(object sender, RoutedEventArgs e)
         {
-            this.Loaded -= RatingTable_Loaded;
+            Loaded -= RatingTable_Loaded;
+
             Mouse.OverrideCursor = Cursors.Wait;
 
             try
             {
-                await GetDataFromDb();
+                GetDataFromDb();
+                CountQuantityAndPrices();
             }
             catch (Exception ex)
             {
@@ -74,83 +83,91 @@ namespace MonsterEnergyCollectionApp
 
         private void CountQuantityAndPrices()
         {
-            MonstersCountValue.Text = MonstersCollection.Count.ToString() + " шт";
+            MonstersCountValue.Text = MonstersCollection.Count + " шт";
 
             double prices = 0;
+
             foreach (Monster monster in MonstersCollection)
             {
                 prices += monster.Price;
             }
 
-            MonstersPricesValue.Text = prices.ToString() + " ₽";
+            MonstersPricesValue.Text = prices + " ₽";
         }
 
-        private BitmapImage LoadImgAsync(string path)
+        private BitmapImage LoadImg(string path)
         {
-            if (string.IsNullOrEmpty(path) || path == "-" || !File.Exists(path)) return null;
+            if (string.IsNullOrEmpty(path) || path == "-" || !File.Exists(path))
+            {
+                return null;
+            }
 
             BitmapImage bitmap = new BitmapImage();
-            bitmap.BeginInit();
-            bitmap.UriSource = new Uri(path, UriKind.Absolute);
-            bitmap.CacheOption = BitmapCacheOption.OnLoad;
 
+            bitmap.BeginInit();
+            bitmap.UriSource = new Uri(Path.GetFullPath(path), UriKind.Absolute);
+            bitmap.CacheOption = BitmapCacheOption.OnLoad;
             bitmap.EndInit();
+
             bitmap.Freeze();
 
             return bitmap;
         }
 
-        private async Task GetDataFromDb()
+        private void GetDataFromDb()
         {
-            string baseDirectory = AppDomain.CurrentDomain.BaseDirectory;
-            string directoryPath = Path.Combine(baseDirectory, "monstersData");
-            string dbPath = Path.Combine(directoryPath, "MonsterEnergy.db");
-            string connectionStr = $"Data Source={dbPath};";
-
-            IProgress<(string Mark, BitmapImage Image)> progress = 
-                new Progress<(string Mark, BitmapImage Image)>(item =>
+            foreach (var row in TierRows)
             {
-                var row = TierRows.FirstOrDefault(r => r.RatingName == item.Mark);
-                row?.Images.Add(item.Image);
-            });
+                row.Images.Clear();
+            }
 
-            await Task.Run(() =>
+            using IDbConnection db = new SqliteConnection(connectionStr);
+
+            db.Open();
+
+            var monsters = db.Query<Monster>("SELECT * FROM Monsters").ToList();
+
+            foreach (Monster monster in monsters)
             {
-                using IDbConnection db = new SqliteConnection(connectionStr);
-                db.Open();
-                var monsters = db.Query<Monster>("SELECT * FROM Monsters").ToList();
+                int rating = monster.Mark;
 
-                foreach (var item in monsters)
-                {
-                    if (!string.IsNullOrEmpty(item.Image))
-                    {
-                        BitmapImage bitmap = LoadImgAsync(item.Image);
+                if (rating < 1 || rating > 10)
+                    continue;
 
-                        if (bitmap != null)
-                        {
-                            progress.Report((item.Mark.ToString(), bitmap));
-                        }
-                    }
-                }
-            });
+                BitmapImage bitmap = LoadImg(monster.Image);
+
+                if (bitmap == null)
+                    continue;
+
+                var row = TierRows.FirstOrDefault(r => r.RatingName == rating.ToString());
+
+                row?.Images.Add(bitmap);
+            }
         }
 
         public void AddObjectToTier(Monster monster)
         {
+            if (monster == null)
+                return;
+
             int rating = monster.Mark;
 
-            if (rating < 1 || rating > 10) return;
+            if (rating < 1 || rating > 10)
+                return;
 
             var row = TierRows.FirstOrDefault(r => r.RatingName == rating.ToString());
 
             if (row != null)
             {
-                BitmapImage bitmap = LoadImgAsync(monster.Image);
+                BitmapImage bitmap = LoadImg(monster.Image);
+
                 if (bitmap != null)
                 {
                     row.Images.Add(bitmap);
                 }
             }
+
+            CountQuantityAndPrices();
         }
 
         private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
@@ -160,7 +177,7 @@ namespace MonsterEnergyCollectionApp
 
         private void GoBack_Click(object sender, RoutedEventArgs e)
         {
-            this.Hide();
+            Hide();
 
             Application.Current.MainWindow.Show();
         }
@@ -168,19 +185,29 @@ namespace MonsterEnergyCollectionApp
         private void AddMonster_Click(object sender, RoutedEventArgs e)
         {
             addWindow = new Add(MonstersCollection, this);
+
             addWindow.Show();
 
-            this.Hide();
+            Hide();
         }
 
         private void ReloadBtn_Click(object sender, RoutedEventArgs e)
         {
-            foreach (var row in TierRows)
-            {
-                row.Images.Clear();
-            }
+            Mouse.OverrideCursor = Cursors.Wait;
 
-            GetDataFromDb();
+            try
+            {
+                GetDataFromDb();
+                CountQuantityAndPrices();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error reloading data: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                Mouse.OverrideCursor = null;
+            }
         }
     }
 }

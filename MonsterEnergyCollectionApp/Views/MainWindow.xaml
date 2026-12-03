@@ -10,9 +10,9 @@
     ResizeMode="NoResize"
     Closing="Window_Closing"
     Title="Главное меню"
-    Height="700"
+    Height="740"
     Width="950"
-    Background="#0D0D0D">
+    Background="#0B0F0D">
 
     <Window.Resources>
         <Style
@@ -22,16 +22,19 @@
                 Value="#F5F5F5" />
             <Setter
                 Property="Background"
-                Value="#191919" />
+                Value="#171D19" />
             <Setter
                 Property="BorderBrush"
-                Value="#303030" />
+                Value="#29372F" />
             <Setter
                 Property="BorderThickness"
                 Value="1" />
             <Setter
                 Property="Cursor"
                 Value="Hand" />
+            <Setter
+                Property="FontFamily"
+                Value="Segoe UI" />
             <Setter
                 Property="Template">
                 <Setter.Value>
@@ -56,11 +59,11 @@
                                 <Setter
                                     TargetName="ButtonBorder"
                                     Property="Background"
-                                    Value="#252525" />
+                                    Value="#202B24" />
                                 <Setter
                                     TargetName="ButtonBorder"
                                     Property="BorderBrush"
-                                    Value="#444444" />
+                                    Value="#10B981" />
                             </Trigger>
                             <Trigger
                                 Property="IsPressed"
@@ -68,7 +71,7 @@
                                 <Setter
                                     TargetName="ButtonBorder"
                                     Property="Background"
-                                    Value="#303030" />
+                                    Value="#26382D" />
                             </Trigger>
                             <Trigger
                                 Property="IsEnabled"
@@ -86,7 +89,7 @@
     </Window.Resources>
 
     <Grid
-        Background="#0D0D0D">
+        Background="#0B0F0D">
         <Grid.RowDefinitions>
             <RowDefinition
                 Height="80" />
@@ -97,17 +100,48 @@
         <!-- HEADER -->
         <Border
             Grid.Row="0"
-            Background="#151515"
-            BorderBrush="#292929"
+            Background="#111713"
+            BorderBrush="#26342B"
             BorderThickness="0,0,0,1">
             <Grid
                 Margin="28,0">
-                <TextBlock
-                    Text="ПЕРСОНАЛЬНАЯ КОЛЛЕКЦИЯ МОНСТРОВ"
-                    Foreground="#FFFFFF"
-                    FontSize="24"
-                    FontWeight="Bold"
-                    VerticalAlignment="Center" />
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition
+                        Width="Auto" />
+                    <ColumnDefinition
+                        Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border
+                    Width="42"
+                    Height="42"
+                    Background="#173426"
+                    CornerRadius="11"
+                    VerticalAlignment="Center">
+                    <TextBlock
+                        Text="M"
+                        Foreground="#10B981"
+                        FontSize="25"
+                        FontWeight="Bold"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center" />
+                </Border>
+
+                <StackPanel
+                    Grid.Column="1"
+                    Margin="14,0,0,0"
+                    VerticalAlignment="Center">
+                    <TextBlock
+                        Text="MONSTER COLLECTION"
+                        Foreground="White"
+                        FontSize="19"
+                        FontWeight="Bold" />
+                    <TextBlock
+                        Text="Персональная коллекция напитков"
+                        Foreground="#758078"
+                        FontSize="11"
+                        Margin="0,3,0,0" />
+                </StackPanel>
             </Grid>
         </Border>
 
@@ -122,30 +156,24 @@
                     Width="*" />
             </Grid.ColumnDefinitions>
 
-
             <!-- LEFT MENU -->
             <StackPanel
                 Grid.Column="0"
                 Margin="0,0,24,0">
 
-                <!-- MENU TITLE -->
                 <TextBlock
-                    Text="МЕНЮ"
-                    Foreground="#888888"
-                    FontSize="11"
+                    Text="НАВИГАЦИЯ"
+                    Foreground="#7C8980"
+                    FontSize="10"
                     FontWeight="Bold"
-                    HorizontalAlignment="Left"
-                    Margin="4,4,0,16" />
+                    Margin="4,4,0,14" />
 
-                <!-- ADD BUTTON -->
+                <!-- ADD -->
                 <Button
-                    Height="48"
-                    Margin="0,0,0,8"
+                    Height="52"
+                    Margin="0,0,0,9"
                     Padding="0"
                     HorizontalContentAlignment="Stretch"
-                    Background="#191919"
-                    BorderBrush="#292929"
-                    BorderThickness="1"
                     Click="AddBtn_Click">
                     <Grid
                         Margin="14,0">
@@ -155,43 +183,37 @@
                             <ColumnDefinition
                                 Width="*" />
                         </Grid.ColumnDefinitions>
-
                         <TextBlock
                             Grid.Column="0"
                             Text="+"
-                            FontSize="26"
-                            FontWeight="Light"
+                            FontSize="27"
                             Foreground="#10B981"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center" />
-
                         <StackPanel
                             Grid.Column="1"
                             VerticalAlignment="Center"
                             Margin="10,0,0,0">
                             <TextBlock
                                 Text="Добавить"
-                                FontSize="13.5"
+                                FontSize="13"
                                 FontWeight="SemiBold"
                                 Foreground="White" />
                             <TextBlock
-                                Text="Добавить новую запись"
+                                Text="Новая запись в коллекцию"
                                 FontSize="10"
-                                Foreground="#777777"
+                                Foreground="#758078"
                                 Margin="0,2,0,0" />
                         </StackPanel>
                     </Grid>
                 </Button>
 
-                <!-- GALLERY BUTTON -->
+                <!-- GALLERY -->
                 <Button
-                    Height="48"
-                    Margin="0,0,0,8"
+                    Height="52"
+                    Margin="0,0,0,9"
                     Padding="0"
                     HorizontalContentAlignment="Stretch"
-                    Background="#191919"
-                    BorderBrush="#292929"
-                    BorderThickness="1"
                     Click="GalleryBtn_Click">
                     <Grid
                         Margin="14,0">
@@ -201,42 +223,37 @@
                             <ColumnDefinition
                                 Width="*" />
                         </Grid.ColumnDefinitions>
-
                         <TextBlock
                             Grid.Column="0"
                             Text="▦"
-                            FontSize="20"
+                            FontSize="21"
                             Foreground="#10B981"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center" />
-
                         <StackPanel
                             Grid.Column="1"
                             VerticalAlignment="Center"
                             Margin="10,0,0,0">
                             <TextBlock
                                 Text="Галерея"
-                                FontSize="13.5"
+                                FontSize="13"
                                 FontWeight="SemiBold"
                                 Foreground="White" />
                             <TextBlock
-                                Text="Все собранные монстры"
+                                Text="Все собранные напитки"
                                 FontSize="10"
-                                Foreground="#777777"
+                                Foreground="#758078"
                                 Margin="0,2,0,0" />
                         </StackPanel>
                     </Grid>
                 </Button>
 
-                <!-- COLLECTIONS BY TYPE BUTTON -->
+                <!-- COLLECTIONS -->
                 <Button
-                    Height="48"
-                    Margin="0,0,0,8"
+                    Height="52"
+                    Margin="0,0,0,9"
                     Padding="0"
                     HorizontalContentAlignment="Stretch"
-                    Background="#191919"
-                    BorderBrush="#292929"
-                    BorderThickness="1"
                     Click="CollectionBtn_Click">
                     <Grid
                         Margin="14,0">
@@ -246,42 +263,37 @@
                             <ColumnDefinition
                                 Width="*" />
                         </Grid.ColumnDefinitions>
-
                         <TextBlock
                             Grid.Column="0"
                             Text="◫"
-                            FontSize="20"
+                            FontSize="21"
                             Foreground="#10B981"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center" />
-
                         <StackPanel
                             Grid.Column="1"
                             VerticalAlignment="Center"
                             Margin="10,0,0,0">
                             <TextBlock
                                 Text="Типовые коллекции"
-                                FontSize="13.5"
+                                FontSize="13"
                                 FontWeight="SemiBold"
                                 Foreground="White" />
                             <TextBlock
-                                Text="Просмотреть списки"
+                                Text="Группировка по сериям"
                                 FontSize="10"
-                                Foreground="#777777"
+                                Foreground="#758078"
                                 Margin="0,2,0,0" />
                         </StackPanel>
                     </Grid>
                 </Button>
 
-                <!-- RATING BUTTON -->
+                <!-- RATING -->
                 <Button
-                    Height="48"
-                    Margin="0,0,0,8"
+                    Height="52"
+                    Margin="0,0,0,9"
                     Padding="0"
                     HorizontalContentAlignment="Stretch"
-                    Background="#191919"
-                    BorderBrush="#292929"
-                    BorderThickness="1"
                     Click="RatingBtn_Click">
                     <Grid
                         Margin="14,0">
@@ -291,42 +303,37 @@
                             <ColumnDefinition
                                 Width="*" />
                         </Grid.ColumnDefinitions>
-
                         <TextBlock
                             Grid.Column="0"
                             Text="★"
-                            FontSize="19"
+                            FontSize="20"
                             Foreground="#10B981"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center" />
-
                         <StackPanel
                             Grid.Column="1"
                             VerticalAlignment="Center"
                             Margin="10,0,0,0">
                             <TextBlock
                                 Text="Рейтинг"
-                                FontSize="13.5"
+                                FontSize="13"
                                 FontWeight="SemiBold"
                                 Foreground="White" />
                             <TextBlock
-                                Text="Просмотреть таблицу"
+                                Text="Оценки напитков"
                                 FontSize="10"
-                                Foreground="#777777"
+                                Foreground="#758078"
                                 Margin="0,2,0,0" />
                         </StackPanel>
                     </Grid>
                 </Button>
 
-                <!-- RELOAD BUTTON -->
+                <!-- RELOAD -->
                 <Button
-                    Height="48"
-                    Margin="0,0,0,15"
+                    Height="52"
+                    Margin="0,0,0,18"
                     Padding="0"
                     HorizontalContentAlignment="Stretch"
-                    Background="#191919"
-                    BorderBrush="#292929"
-                    BorderThickness="1"
                     Click="ReloadBtn_Click">
                     <Grid
                         Margin="14,0">
@@ -336,73 +343,71 @@
                             <ColumnDefinition
                                 Width="*" />
                         </Grid.ColumnDefinitions>
-
                         <TextBlock
                             Grid.Column="0"
                             Text="↻"
-                            FontSize="21"
+                            FontSize="22"
                             Foreground="#10B981"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center" />
-
                         <StackPanel
                             Grid.Column="1"
                             VerticalAlignment="Center"
                             Margin="10,0,0,0">
                             <TextBlock
                                 Text="Обновить"
-                                FontSize="13.5"
+                                FontSize="13"
                                 FontWeight="SemiBold"
                                 Foreground="White" />
                             <TextBlock
-                                Text="Перезагрузить список"
+                                Text="Перезагрузить данные"
                                 FontSize="10"
-                                Foreground="#777777"
+                                Foreground="#758078"
                                 Margin="0,2,0,0" />
                         </StackPanel>
                     </Grid>
                 </Button>
 
-                <!-- COLLECTION STATISTICS -->
+                <!-- STATISTICS -->
                 <Border
-                    Background="#151515"
-                    BorderBrush="#292929"
+                    Background="#111713"
+                    BorderBrush="#29372F"
                     BorderThickness="1"
-                    CornerRadius="12"
+                    CornerRadius="13"
                     Padding="16">
-
                     <StackPanel>
-
-                        <!-- HEADER -->
                         <TextBlock
-                            Text="КОЛЛЕКЦИЯ"
-                            Foreground="#888888"
+                            Text="МОЯ КОЛЛЕКЦИЯ"
+                            Foreground="#849188"
                             FontSize="10"
                             FontWeight="Bold"
-                            Margin="0,0,0,6" />
+                            Margin="0,0,0,8" />
 
-                        <!-- TOTAL COUNT -->
                         <TextBlock
                             Text="0"
                             x:Name="MonsterVault_Main"
                             Foreground="White"
-                            FontSize="34"
-                            FontWeight="Bold"
-                            Margin="0,0,0,0" />
+                            FontSize="36"
+                            FontWeight="Bold" />
 
                         <TextBlock
                             Text="напитков собрано"
-                            Foreground="#777777"
+                            Foreground="#758078"
                             FontSize="11"
-                            Margin="0,-2,0,0" />
+                            Margin="0,-3,0,0" />
 
-                        <!-- DIVIDER -->
                         <Border
                             Height="1"
-                            Background="#292929"
+                            Background="#29372F"
                             Margin="0,16,0,14" />
 
-                        <!-- TASTE STATISTICS -->
+                        <TextBlock
+                            Text="ОЦЕНКА ВКУСА"
+                            Foreground="#849188"
+                            FontSize="9"
+                            FontWeight="Bold"
+                            Margin="0,0,0,12" />
+
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition
@@ -413,63 +418,55 @@
                                     Width="*" />
                             </Grid.ColumnDefinitions>
 
-                            <!-- TASTY -->
                             <StackPanel
                                 Grid.Column="0">
                                 <TextBlock
                                     Text="Вкусные"
-                                    Foreground="#888888"
-                                    FontSize="10"
-                                    Margin="0,0,0,4" />
-
+                                    Foreground="#849188"
+                                    FontSize="9" />
                                 <TextBlock
                                     Text="0"
                                     x:Name="TastyMonsters_Count"
                                     Foreground="#10B981"
-                                    FontSize="22"
-                                    FontWeight="Bold" />
+                                    FontSize="23"
+                                    FontWeight="Bold"
+                                    Margin="0,3,0,0" />
                             </StackPanel>
 
-                            <!-- NORMAL -->
                             <StackPanel
                                 Grid.Column="1"
                                 Margin="4,0,0,0">
                                 <TextBlock
                                     Text="Обычные"
-                                    Foreground="#888888"
-                                    FontSize="10"
-                                    Margin="0,0,0,4" />
-
+                                    Foreground="#849188"
+                                    FontSize="9" />
                                 <TextBlock
                                     Text="0"
                                     x:Name="SimpleMonsters_Count"
                                     Foreground="#FBBF24"
-                                    FontSize="22"
-                                    FontWeight="Bold" />
+                                    FontSize="23"
+                                    FontWeight="Bold"
+                                    Margin="0,3,0,0" />
                             </StackPanel>
 
-                            <!-- BAD -->
                             <StackPanel
                                 Grid.Column="2"
                                 Margin="4,0,0,0">
                                 <TextBlock
                                     Text="Ужасные"
-                                    Foreground="#888888"
-                                    FontSize="10"
-                                    Margin="0,0,0,4" />
-
+                                    Foreground="#849188"
+                                    FontSize="9" />
                                 <TextBlock
                                     Text="0"
                                     x:Name="YukkyMonsters_Count"
                                     Foreground="#EF4444"
-                                    FontSize="22"
-                                    FontWeight="Bold" />
+                                    FontSize="23"
+                                    FontWeight="Bold"
+                                    Margin="0,3,0,0" />
                             </StackPanel>
                         </Grid>
-
                     </StackPanel>
                 </Border>
-
             </StackPanel>
 
             <!-- CONTENT -->
@@ -484,24 +481,24 @@
 
                 <StackPanel
                     Grid.Row="0"
-                    Margin="0,0,0,20">
+                    Margin="0,0,0,18">
                     <TextBlock
                         Text="Последний выбор"
                         Foreground="White"
-                        FontSize="28"
+                        FontSize="27"
                         FontWeight="Bold" />
                     <TextBlock
-                        Text="Последний обнаруженный напиток"
-                        Foreground="#777777"
-                        FontSize="13"
+                        Text="Последний добавленный напиток в коллекции"
+                        Foreground="#758078"
+                        FontSize="12"
                         Margin="0,5,0,0" />
                 </StackPanel>
 
                 <!-- MONSTER CARD -->
                 <Border
                     Grid.Row="1"
-                    Background="#151515"
-                    BorderBrush="#292929"
+                    Background="#111713"
+                    BorderBrush="#29372F"
                     BorderThickness="1"
                     CornerRadius="16">
                     <Grid>
@@ -512,17 +509,19 @@
                                 Width="1.1*" />
                         </Grid.ColumnDefinitions>
 
+                        <!-- IMAGE -->
                         <Border
                             Grid.Column="0"
                             Margin="18"
                             CornerRadius="12"
-                            Background="#101010"
-                            BorderBrush="#292929"
+                            Background="#0B100D"
+                            BorderBrush="#29372F"
                             BorderThickness="1">
                             <Grid>
                                 <Image
                                     x:Name="LastMonsterImage"
                                     Stretch="UniformToFill" />
+
                                 <StackPanel
                                     VerticalAlignment="Center"
                                     HorizontalAlignment="Center">
@@ -534,7 +533,7 @@
                                     <TextBlock
                                         Text="MONSTER #000"
                                         x:Name="ImageNumber_Value"
-                                        Foreground="#777777"
+                                        Foreground="#758078"
                                         FontSize="11"
                                         FontWeight="Bold"
                                         HorizontalAlignment="Center"
@@ -543,14 +542,16 @@
                             </Grid>
                         </Border>
 
+                        <!-- DETAILS -->
                         <StackPanel
                             Grid.Column="1"
-                            Margin="15,30,25,25">
+                            Margin="15,27,22,22">
                             <TextBlock
                                 Text="ПОСЛЕДНИЙ МОНСТР"
                                 Foreground="#10B981"
                                 FontSize="10"
                                 FontWeight="Bold" />
+
                             <TextBlock
                                 Text="Monster Energy Ultra Bad Apple"
                                 x:Name="LastMonsterName_Value"
@@ -558,14 +559,15 @@
                                 Foreground="White"
                                 FontSize="20"
                                 FontWeight="Bold"
-                                Margin="0,25,0,18" />
+                                Margin="0,19,0,16" />
 
+                            <!-- TAGS -->
                             <StackPanel
                                 Orientation="Horizontal"
-                                Margin="0,0,0,18">
+                                Margin="0,0,0,17">
                                 <Border
-                                    Background="#202020"
-                                    BorderBrush="#383838"
+                                    Background="#202820"
+                                    BorderBrush="#354438"
                                     BorderThickness="1"
                                     CornerRadius="7"
                                     Padding="10,5"
@@ -573,12 +575,13 @@
                                     <TextBlock
                                         Text="ULTRA"
                                         x:Name="LastMonsterType_Value"
-                                        Foreground="#B0B0B0"
+                                        Foreground="#C0CFC5"
                                         FontSize="10"
                                         FontWeight="Bold" />
                                 </Border>
+
                                 <Border
-                                    Background="#163326"
+                                    Background="#173426"
                                     BorderBrush="#24523D"
                                     BorderThickness="1"
                                     CornerRadius="7"
@@ -592,29 +595,37 @@
                                 </Border>
                             </StackPanel>
 
+                            <Border
+                                Height="1"
+                                Background="#29372F"
+                                Margin="0,0,0,5" />
+
+                            <!-- INFORMATION -->
                             <Grid
-                                Margin="0,0,0,22">
+                                Margin="0,0,0,18">
                                 <Grid.RowDefinitions>
-                                    <RowDefinition />
-                                    <RowDefinition />
-                                    <RowDefinition />
-                                    <RowDefinition />
-                                    <RowDefinition />
+                                    <RowDefinition
+                                        Height="Auto" />
+                                    <RowDefinition
+                                        Height="Auto" />
+                                    <RowDefinition
+                                        Height="Auto" />
                                 </Grid.RowDefinitions>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition
-                                        Width="130" />
-                                    <ColumnDefinition />
+                                        Width="120" />
+                                    <ColumnDefinition
+                                        Width="*" />
                                 </Grid.ColumnDefinitions>
 
                                 <TextBlock
-                                    Grid.Row="1"
+                                    Grid.Row="0"
                                     Text="Цена"
-                                    Foreground="#777777"
+                                    Foreground="#849188"
                                     FontSize="12"
                                     Margin="0,10,0,0" />
                                 <TextBlock
-                                    Grid.Row="1"
+                                    Grid.Row="0"
                                     Grid.Column="1"
                                     Text="0 ₽"
                                     x:Name="LastMonsterPrice_Value"
@@ -622,42 +633,30 @@
                                     FontSize="12"
                                     FontWeight="SemiBold"
                                     Margin="0,10,0,0" />
+
                                 <TextBlock
-                                    Grid.Row="2"
+                                    Grid.Row="1"
                                     Text="Оценка"
-                                    Foreground="#777777"
+                                    Foreground="#849188"
                                     FontSize="12"
                                     Margin="0,10,0,0" />
                                 <TextBlock
-                                    Grid.Row="2"
+                                    Grid.Row="1"
                                     Grid.Column="1"
                                     Text="0 / 10"
                                     x:Name="LastMonsterMark_Value"
                                     Foreground="#E5E5E5"
                                     FontSize="12"
                                     Margin="0,10,0,0" />
+
                                 <TextBlock
-                                    Grid.Row="3"
-                                    Text="Дизайн"
-                                    Foreground="#777777"
-                                    FontSize="12"
-                                    Margin="0,10,0,0" />
-                                <TextBlock
-                                    Grid.Row="3"
-                                    Grid.Column="1"
-                                    Text="0 / 10"
-                                    x:Name="LastMonsterDesign_Value"
-                                    Foreground="#E5E5E5"
-                                    FontSize="12"
-                                    Margin="0,10,0,0" />
-                                <TextBlock
-                                    Grid.Row="4"
+                                    Grid.Row="2"
                                     Text="Дата покупки"
-                                    Foreground="#777777"
+                                    Foreground="#849188"
                                     FontSize="12"
                                     Margin="0,10,0,0" />
                                 <TextBlock
-                                    Grid.Row="4"
+                                    Grid.Row="2"
                                     Grid.Column="1"
                                     Text="01.01.2026"
                                     x:Name="LastMonsterDate_Value"
@@ -666,24 +665,33 @@
                                     Margin="0,10,0,0" />
                             </Grid>
 
+                            <Border
+                                Height="1"
+                                Background="#29372F"
+                                Margin="0,0,0,16" />
+
+                            <!-- ACTIONS -->
                             <StackPanel
                                 Orientation="Horizontal">
                                 <Button
                                     Content="Открыть галерею"
                                     Width="145"
-                                    Height="40"
-                                    Background="#191919"
+                                    Height="39"
+                                    Background="#19221C"
                                     Foreground="#E5E5E5"
-                                    BorderBrush="#303030"
+                                    BorderBrush="#354438"
+                                    FontSize="11"
                                     FontWeight="SemiBold"
                                     Click="GalleryBtn_Click" />
+
                                 <Button
                                     Content="Изменить данные"
                                     Width="145"
-                                    Height="40"
-                                    Background="#191919"
-                                    Foreground="#E5E5E5"
-                                    BorderBrush="#303030"
+                                    Height="39"
+                                    Background="#173426"
+                                    Foreground="#10B981"
+                                    BorderBrush="#286344"
+                                    FontSize="11"
                                     FontWeight="SemiBold"
                                     Margin="8,0,0,0"
                                     Click="EditBtn_Click" />

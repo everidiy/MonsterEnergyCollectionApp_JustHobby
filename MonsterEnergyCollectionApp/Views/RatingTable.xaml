@@ -9,11 +9,13 @@
     Title="Таблица рейтингов"
     Closing="Window_Closing"
     Height="960"
-    Width="850"
+    Width="950"
     MinHeight="450"
     MinWidth="650"
-    Background="#0D0D0D"
-    WindowStartupLocation="CenterScreen">
+    Background="#0B0F0D"
+    WindowStartupLocation="CenterScreen"
+    ResizeMode="NoResize"
+    FontFamily="Segoe UI">
 
     <Window.Resources>
 
@@ -97,13 +99,13 @@
             TargetType="Button">
             <Setter
                 Property="Background"
-                Value="#191919" />
+                Value="#171D19" />
             <Setter
                 Property="Foreground"
-                Value="#E5E7EB" />
+                Value="#E5EEE8" />
             <Setter
                 Property="BorderBrush"
-                Value="#303030" />
+                Value="#354438" />
             <Setter
                 Property="BorderThickness"
                 Value="1" />
@@ -142,11 +144,11 @@
                                 <Setter
                                     TargetName="ButtonBorder"
                                     Property="Background"
-                                    Value="#252525" />
+                                    Value="#202B24" />
                                 <Setter
                                     TargetName="ButtonBorder"
                                     Property="BorderBrush"
-                                    Value="#444444" />
+                                    Value="#46564B" />
                             </Trigger>
 
                             <Trigger
@@ -202,7 +204,7 @@
     </Window.Resources>
 
     <Grid
-        Background="#0D0D0D"
+        Background="#0B0F0D"
         Margin="16">
 
         <Grid.RowDefinitions>
@@ -215,8 +217,8 @@
         <!-- HEADER -->
         <Border
             Grid.Row="0"
-            Background="#151515"
-            BorderBrush="#292929"
+            Background="#111713"
+            BorderBrush="#29372F"
             BorderThickness="1"
             CornerRadius="12"
             Padding="14"
@@ -245,7 +247,7 @@
 
                         <TextBlock
                             Text="Рейтинг коллекции Monster Energy"
-                            Foreground="#777777"
+                            Foreground="#758078"
                             FontSize="11"
                             Margin="0,3,0,0" />
 
@@ -333,7 +335,7 @@
         <Border
             Grid.Row="1"
             Background="#121212"
-            BorderBrush="#292929"
+            BorderBrush="#29372F"
             BorderThickness="1"
             CornerRadius="12"
             Padding="8">
@@ -401,7 +403,7 @@
 
                                 <Border
                                     Background="#181818"
-                                    BorderBrush="#292929"
+                                    BorderBrush="#29372F"
                                     BorderThickness="1"
                                     CornerRadius="8"
                                     Margin="0,0,0,5"
@@ -450,7 +452,7 @@
 
                                                     <Border
                                                         Background="#101010"
-                                                        BorderBrush="#303030"
+                                                        BorderBrush="#354438"
                                                         BorderThickness="1"
                                                         CornerRadius="5"
                                                         Padding="2"

@@ -9,8 +9,11 @@
     WindowStartupLocation="CenterScreen"
     Closing="Window_Closing"
     Title="Изменение данных"
-    Height="680"
-    Width="800">
+    Height="800"
+    Width="850"
+    Background="#0B0F0D"
+    ResizeMode="NoResize"
+    FontFamily="Segoe UI">
 
     <Window.Resources>
 
@@ -25,7 +28,7 @@
                 Value="#FFFFFF" />
             <Setter
                 Property="BorderBrush"
-                Value="#303030" />
+                Value="#354438" />
             <Setter
                 Property="BorderThickness"
                 Value="1" />
@@ -67,7 +70,7 @@
                                 <Setter
                                     TargetName="TextBoxBorder"
                                     Property="BorderBrush"
-                                    Value="#454545" />
+                                    Value="#46564B" />
                             </Trigger>
                             <Trigger
                                 Property="IsKeyboardFocused"
@@ -102,7 +105,7 @@
                 Value="White" />
             <Setter
                 Property="BorderBrush"
-                Value="#303030" />
+                Value="#354438" />
             <Setter
                 Property="BorderThickness"
                 Value="1" />
@@ -150,7 +153,7 @@
                                             <Setter
                                                 TargetName="ItemBorder"
                                                 Property="Background"
-                                                Value="#252525" />
+                                                Value="#202B24" />
                                         </Trigger>
                                         <Trigger
                                             Property="IsSelected"
@@ -176,7 +179,7 @@
                             <Border
                                 x:Name="ComboBorder"
                                 Background="#101010"
-                                BorderBrush="#303030"
+                                BorderBrush="#354438"
                                 BorderThickness="1"
                                 CornerRadius="8" />
 
@@ -223,7 +226,7 @@
                                 PopupAnimation="Fade">
                                 <Border
                                     Background="#101010"
-                                    BorderBrush="#303030"
+                                    BorderBrush="#354438"
                                     BorderThickness="1"
                                     CornerRadius="8"
                                     MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}}"
@@ -242,7 +245,7 @@
                                 <Setter
                                     TargetName="ComboBorder"
                                     Property="BorderBrush"
-                                    Value="#454545" />
+                                    Value="#46564B" />
                             </Trigger>
                             <Trigger
                                 Property="IsKeyboardFocusWithin"
@@ -277,7 +280,7 @@
                 Value="White" />
             <Setter
                 Property="BorderBrush"
-                Value="#303030" />
+                Value="#354438" />
             <Setter
                 Property="BorderThickness"
                 Value="1" />
@@ -305,7 +308,7 @@
                                 Grid.Column="0"
                                 Background="#101010"
                                 Foreground="White"
-                                BorderBrush="#303030"
+                                BorderBrush="#354438"
                                 BorderThickness="1"
                                 Padding="8,0"
                                 VerticalContentAlignment="Center" />
@@ -316,8 +319,8 @@
                                 Content="▦"
                                 FontSize="15"
                                 Foreground="#10B981"
-                                Background="#191919"
-                                BorderBrush="#303030"
+                                Background="#171D19"
+                                BorderBrush="#354438"
                                 BorderThickness="1"
                                 Margin="4,0,0,0"
                                 Padding="0" />
@@ -329,14 +332,14 @@
                                 Focusable="False"
                                 IsOpen="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}}">
                                 <Border
-                                    Background="#151515"
-                                    BorderBrush="#303030"
+                                    Background="#111713"
+                                    BorderBrush="#354438"
                                     BorderThickness="1"
                                     CornerRadius="8"
                                     Padding="8">
                                     <Calendar
                                         x:Name="PART_Calendar"
-                                        Background="#151515"
+                                        Background="#111713"
                                         Foreground="White" />
                                 </Border>
                             </Popup>
@@ -354,10 +357,10 @@
                 Value="#F5F5F5" />
             <Setter
                 Property="Background"
-                Value="#191919" />
+                Value="#171D19" />
             <Setter
                 Property="BorderBrush"
-                Value="#303030" />
+                Value="#354438" />
             <Setter
                 Property="BorderThickness"
                 Value="1" />
@@ -388,11 +391,11 @@
                                 <Setter
                                     TargetName="ButtonBorder"
                                     Property="Background"
-                                    Value="#252525" />
+                                    Value="#202B24" />
                                 <Setter
                                     TargetName="ButtonBorder"
                                     Property="BorderBrush"
-                                    Value="#444444" />
+                                    Value="#46564B" />
                             </Trigger>
                             <Trigger
                                 Property="IsPressed"
@@ -400,7 +403,7 @@
                                 <Setter
                                     TargetName="ButtonBorder"
                                     Property="Background"
-                                    Value="#303030" />
+                                    Value="#354438" />
                             </Trigger>
                             <Trigger
                                 Property="IsEnabled"
@@ -419,7 +422,7 @@
     </Window.Resources>
 
     <Grid
-        Background="#0D0D0D">
+        Background="#0B0F0D">
 
         <Grid.RowDefinitions>
             <RowDefinition
@@ -435,8 +438,8 @@
 
         <Border
             Grid.Row="0"
-            Background="#151515"
-            BorderBrush="#292929"
+            Background="#111713"
+            BorderBrush="#29372F"
             BorderThickness="0,0,0,1">
 
             <Grid
@@ -484,8 +487,8 @@
                         TargetType="Button">
                         <!-- Внешняя рамка кнопки (на весь доступный размер) -->
                         <Border
-                            Background="#151515"
-                            BorderBrush="#292929"
+                            Background="#111713"
+                            BorderBrush="#29372F"
                             BorderThickness="1"
                             CornerRadius="12">
 
@@ -496,7 +499,7 @@
                                 <Border
                                     Margin="12"
                                     Background="#101010"
-                                    BorderBrush="#303030"
+                                    BorderBrush="#354438"
                                     BorderThickness="1"
                                     CornerRadius="12"
                                     ClipToBounds="True">
@@ -518,14 +521,14 @@
                                                 HorizontalAlignment="Center" />
                                             <TextBlock
                                                 Text="Добавить изображение"
-                                                Foreground="#B0B0B0"
+                                                Foreground="#AAB8AF"
                                                 FontSize="12"
                                                 FontWeight="SemiBold"
                                                 HorizontalAlignment="Center"
                                                 Margin="0,8,0,0" />
                                             <TextBlock
                                                 Text="PNG, JPG или HEIC"
-                                                Foreground="#777777"
+                                                Foreground="#758078"
                                                 FontSize="10"
                                                 HorizontalAlignment="Center"
                                                 Margin="0,4,0,0" />
@@ -539,81 +542,96 @@
                 </Button.Template>
             </Button>
 
-
-
-
             <!-- FORM -->
-
             <Border
                 Grid.Column="1"
-                Background="#151515"
-                BorderBrush="#292929"
+                Background="#111713"
+                BorderBrush="#29372F"
                 BorderThickness="1"
-                CornerRadius="14"
-                Padding="28">
+                CornerRadius="16"
+                Padding="26">
 
                 <ScrollViewer
-                    VerticalScrollBarVisibility="Auto">
+                    VerticalScrollBarVisibility="Auto"
+                    HorizontalScrollBarVisibility="Disabled">
 
                     <StackPanel>
 
-                        <TextBlock
-                            Text="ОСНОВНАЯ ИНФОРМАЦИЯ"
-                            Foreground="#10B981"
-                            FontSize="10"
-                            FontWeight="Bold"
-                            Margin="0,0,0,20" />
+                        <!-- HEADER -->
+                        <StackPanel
+                            Margin="0,0,0,24">
+                            <TextBlock
+                                Text="ОСНОВНАЯ ИНФОРМАЦИЯ"
+                                Foreground="#10B981"
+                                FontSize="10"
+                                FontWeight="Bold"
+                                Margin="0,0,0,6" />
 
+                            <TextBlock
+                                Text="Данные напитка"
+                                Foreground="White"
+                                FontSize="22"
+                                FontWeight="Bold" />
+
+                            <TextBlock
+                                Text="Заполните информацию о новом экземпляре коллекции"
+                                Foreground="#758078"
+                                FontSize="11"
+                                Margin="0,5,0,0" />
+                        </StackPanel>
 
                         <!-- NAME -->
-
                         <TextBlock
-                            Text="Название (Писать Monster Energy (Тип) не нужно)"
-                            Foreground="#B0B0B0"
+                            Text="Название напитка : Monster Energy (Тип) писать не нужно"
+                            Foreground="#AAB8AF"
                             FontSize="11"
-                            Margin="0,0,0,7" />
+                            FontWeight="SemiBold"
+                            Margin="0,0,0,8" />
 
                         <TextBox
-                            Height="40"
                             x:Name="EditNameValue"
+                            Height="42"
+                            Padding="12,0"
+                            VerticalContentAlignment="Center"
+                            FontSize="13"
                             Background="#101010"
                             Foreground="White"
-                            BorderBrush="#303030"
+                            BorderBrush="#354438"
                             BorderThickness="1"
-                            FontSize="13"
-                            Padding="12,0"
-                            Margin="0,0,0,16" />
+                            Margin="0,0,0,20"
+                            ToolTip="Например: Ultra Bad Apple" />
 
-
-                        <!-- TYPE + LEVEL -->
-
+                        <!-- TYPE AND PRICE -->
                         <Grid
-                            Margin="0,0,0,16">
-
+                            Margin="0,0,0,20">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition />
                                 <ColumnDefinition
-                                    Width="15" />
-                                <ColumnDefinition />
+                                    Width="*" />
+                                <ColumnDefinition
+                                    Width="16" />
+                                <ColumnDefinition
+                                    Width="*" />
                             </Grid.ColumnDefinitions>
 
-
-                            <StackPanel>
-
+                            <StackPanel
+                                Grid.Column="0">
                                 <TextBlock
-                                    Text="Тип"
-                                    Foreground="#B0B0B0"
+                                    Text="Тип напитка"
+                                    Foreground="#AAB8AF"
                                     FontSize="11"
-                                    Margin="0,0,0,7" />
+                                    FontWeight="SemiBold"
+                                    Margin="0,0,0,8" />
 
                                 <ComboBox
-                                    Height="40"
                                     x:Name="EditTypesValue"
+                                    Height="42"
+                                    Padding="10,0"
+                                    VerticalContentAlignment="Center"
+                                    FontSize="12"
                                     Background="#101010"
-                                    Foreground="#101010"
-                                    BorderBrush="#303030"
-                                    FontSize="12">
-
+                                    Foreground="White"
+                                    BorderBrush="#354438"
+                                    BorderThickness="1">
                                     <ComboBoxItem
                                         Content="Ultra" />
                                     <ComboBoxItem
@@ -628,139 +646,125 @@
                                         Content="VR46" />
                                     <ComboBoxItem
                                         Content="Reserved" />
-
+                                    <ComboBoxItem
+                                        Content="Rehub" />
+                                    <ComboBoxItem
+                                        Content="Java" />
                                 </ComboBox>
-
                             </StackPanel>
-
 
                             <StackPanel
                                 Grid.Column="2">
-
                                 <TextBlock
-                                    Text="Цена"
-                                    Foreground="#B0B0B0"
+                                    Text="Стоимость"
+                                    Foreground="#AAB8AF"
                                     FontSize="11"
-                                    Margin="0,0,0,7" />
+                                    FontWeight="SemiBold"
+                                    Margin="0,0,0,8" />
 
                                 <TextBox
-                                    Height="40"
                                     x:Name="EditPriceValue"
+                                    Height="42"
+                                    Padding="12,0"
+                                    VerticalContentAlignment="Center"
+                                    FontSize="13"
                                     Background="#101010"
                                     Foreground="White"
-                                    BorderBrush="#303030"
-                                    FontSize="13"
-                                    Padding="12,0" />
-
+                                    BorderBrush="#354438"
+                                    BorderThickness="1"
+                                    ToolTip="Стоимость в рублях" />
                             </StackPanel>
-
                         </Grid>
 
-                        <!-- ENERGY -->
-
-                        <Grid>
-
+                        <!-- RATING AND TASTE -->
+                        <Grid
+                            Margin="0,0,0,20">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition />
                                 <ColumnDefinition
-                                    Width="15" />
-                                <ColumnDefinition />
+                                    Width="*" />
+                                <ColumnDefinition
+                                    Width="16" />
+                                <ColumnDefinition
+                                    Width="*" />
                             </Grid.ColumnDefinitions>
 
-
-                            <StackPanel>
-
+                            <!-- TASTE GUIDE -->
+                            <StackPanel
+                                Grid.Column="0">
                                 <TextBlock
-                                    Text="Памятка по оценкам вкуса"
-                                    Foreground="#B0B0B0"
-                                    FontSize="11"
-                                    Margin="0,0,0,7" />
+                                    Text="Оценка вкуса"
+                                    Foreground="#AAB8AF"
+                                    FontSize="10"
+                                    FontWeight="Bold"
+                                    Margin="0,0,0,8" />
 
                                 <Border
                                     Background="#101010"
-                                    BorderBrush="#303030"
+                                    BorderBrush="#354438"
                                     BorderThickness="1"
-                                    CornerRadius="12"
-                                    Padding="14,12">
+                                    CornerRadius="10"
+                                    Padding="12">
+
                                     <StackPanel>
-
                                         <TextBlock
-                                            Foreground="#B0B0B0"
-                                            FontSize="12"
-                                            Margin="0,3">
-                                            <Run
-                                                Text="• Вкусный:"
-                                                Foreground="#777777" /> 
-                                            <Run
-                                                Text=" 8 - 10 баллов"
-                                                Foreground="#10B981"
+                                            FontSize="11"
+                                            Margin="0,4">
+                    <Run
+                                                Text="●  Вкусный   "
+                                                Foreground="#10B981" />
+                    <Run
+                                                Text="8–10"
+                                                Foreground="#E5EEE8"
                                                 FontWeight="SemiBold" />
                                         </TextBlock>
 
                                         <TextBlock
-                                            Foreground="#B0B0B0"
-                                            FontSize="12"
-                                            Margin="0,3">
-                                            <Run
-                                                Text="• Обычный:"
-                                                Foreground="#777777" /> 
-                                            <Run
-                                                Text=" 5 - 7 баллов"
-                                                Foreground="#FBBF24"
+                                            FontSize="11"
+                                            Margin="0,4">
+                    <Run
+                                                Text="●  Обычный  "
+                                                Foreground="#FBBF24" />
+                    <Run
+                                                Text="5–7"
+                                                Foreground="#E5EEE8"
                                                 FontWeight="SemiBold" />
                                         </TextBlock>
 
                                         <TextBlock
-                                            Foreground="#B0B0B0"
-                                            FontSize="12"
-                                            Margin="0,3">
-                                            <Run
-                                                Text="• Ужасный:"
-                                                Foreground="#777777" /> 
-                                            <Run
-                                                Text=" 1 - 4 балла"
-                                                Foreground="#EF4444"
+                                            FontSize="11"
+                                            Margin="0,4">
+                    <Run
+                                                Text="●  Ужасный   "
+                                                Foreground="#EF4444" />
+                    <Run
+                                                Text="1–4"
+                                                Foreground="#E5EEE8"
                                                 FontWeight="SemiBold" />
                                         </TextBlock>
-
                                     </StackPanel>
                                 </Border>
-
-                                <TextBlock
-                                    Text="Дата покупки"
-                                    Foreground="#B0B0B0"
-                                    FontSize="11"
-                                    Margin="0,16,0,7" />
-
-                                <DatePicker
-                                    x:Name="EditMonsterDateValue"
-                                    Height="25"
-                                    Background="#101010"
-                                    Foreground="#101010"
-                                    BorderBrush="#303030"
-                                    FontSize="12" />
-
                             </StackPanel>
 
-
-
-
+                            <!-- MARK -->
                             <StackPanel
                                 Grid.Column="2">
-
                                 <TextBlock
-                                    Text="Оценка"
-                                    Foreground="#B0B0B0"
-                                    FontSize="11"
-                                    Margin="0,0,0,7" />
+                                    Text="Моя оценка"
+                                    Foreground="#AAB8AF"
+                                    FontSize="10"
+                                    FontWeight="Bold"
+                                    Margin="0,0,0,8" />
 
                                 <ComboBox
-                                    Height="40"
                                     x:Name="EditMarksValue"
+                                    Height="42"
+                                    Padding="10,0"
+                                    VerticalContentAlignment="Center"
+                                    FontSize="12"
                                     Background="#101010"
-                                    Foreground="#101010"
-                                    BorderBrush="#303030"
-                                    FontSize="12">
+                                    Foreground="White"
+                                    BorderBrush="#354438"
+                                    BorderThickness="1">
 
                                     <ComboBoxItem
                                         Content="1" />
@@ -782,55 +786,49 @@
                                         Content="9" />
                                     <ComboBoxItem
                                         Content="10" />
-
                                 </ComboBox>
 
                                 <TextBlock
-                                    Text="Дизайн"
-                                    Foreground="#B0B0B0"
-                                    FontSize="11"
-                                    Margin="0,15,0,7" />
-
-                                <ComboBox
-                                    Height="40"
-                                    x:Name="EditDesignValue"
-                                    Background="#101010"
-                                    Foreground="#101010"
-                                    BorderBrush="#303030"
-                                    FontSize="12">
-
-                                    <ComboBoxItem
-                                        Content="1" />
-                                    <ComboBoxItem
-                                        Content="2" />
-                                    <ComboBoxItem
-                                        Content="3" />
-                                    <ComboBoxItem
-                                        Content="4" />
-                                    <ComboBoxItem
-                                        Content="5" />
-                                    <ComboBoxItem
-                                        Content="6" />
-                                    <ComboBoxItem
-                                        Content="7" />
-                                    <ComboBoxItem
-                                        Content="8" />
-                                    <ComboBoxItem
-                                        Content="9" />
-                                    <ComboBoxItem
-                                        Content="10" />
-
-                                </ComboBox>
+                                    Text="От 1 до 10 баллов"
+                                    Foreground="#68766D"
+                                    FontSize="10"
+                                    Margin="0,8,0,0" />
                             </StackPanel>
-
                         </Grid>
 
+                        <!-- DATE -->
+                        <TextBlock
+                            Text="Дата покупки"
+                            Foreground="#AAB8AF"
+                            FontSize="10"
+                            FontWeight="Bold"
+                            Margin="0,0,0,8" />
+
+                        <DatePicker
+                            x:Name="EditMonsterDateValue"
+                            Height="38"
+                            FontSize="12"
+                            Background="#101010"
+                            Foreground="White"
+                            BorderBrush="#354438"
+                            BorderThickness="1" />
+
+                        <!-- FOOTER -->
+                        <Border
+                            Height="1"
+                            Background="#29372F"
+                            Margin="0,24,0,14" />
+
+                        <TextBlock
+                            Text="MONSTER ENERGY COLLECTION"
+                            Foreground="#59685E"
+                            FontSize="9"
+                            FontWeight="Bold"
+                            HorizontalAlignment="Right" />
+
                     </StackPanel>
-
                 </ScrollViewer>
-
             </Border>
-
         </Grid>
 
 
@@ -838,8 +836,8 @@
 
         <Border
             Grid.Row="2"
-            Background="#151515"
-            BorderBrush="#292929"
+            Background="#111713"
+            BorderBrush="#29372F"
             BorderThickness="0,1,0,0">
 
             <Grid
@@ -854,9 +852,9 @@
                         Content="Отмена"
                         Width="110"
                         Height="40"
-                        Background="#202020"
-                        Foreground="#B0B0B0"
-                        BorderBrush="#383838"
+                        Background="#19221C"
+                        Foreground="#AAB8AF"
+                        BorderBrush="#354438"
                         BorderThickness="1"
                         FontSize="12"
                         Margin="0,0,10,0"
@@ -868,7 +866,7 @@
                         Width="160"
                         Height="40"
                         Background="#10B981"
-                        Foreground="#07130F"
+                        Foreground="#0B1A12"
                         BorderThickness="0"
                         FontSize="12"
                         FontWeight="Bold"

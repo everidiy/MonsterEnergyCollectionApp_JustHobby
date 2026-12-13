@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.Data;
 using System.IO;
 using System.Windows;
+using System.Windows.Threading;
 using System.Windows.Input;
 using System.Windows.Media.Imaging;
 
@@ -60,7 +61,7 @@ namespace MonsterEnergyCollectionApp
             Loaded += RatingTable_Loaded;
         }
 
-        private void RatingTable_Loaded(object sender, RoutedEventArgs e)
+        private async void RatingTable_Loaded(object sender, RoutedEventArgs e)
         {
             Loaded -= RatingTable_Loaded;
 
@@ -68,7 +69,7 @@ namespace MonsterEnergyCollectionApp
 
             try
             {
-                GetDataFromDb();
+                await GetDataFromDb();
                 CountQuantityAndPrices();
             }
             catch (Exception ex)
@@ -114,18 +115,18 @@ namespace MonsterEnergyCollectionApp
             return bitmap;
         }
 
-        private void GetDataFromDb()
+        private async Task GetDataFromDb()
         {
-            foreach (var row in TierRows)
+            var monsters = await Task.Run(() =>
             {
-                row.Monsters.Clear();
-            }
+                using IDbConnection db = new SqliteConnection(connectionStr);
 
-            using IDbConnection db = new SqliteConnection(connectionStr);
+                db.Open();
 
-            db.Open();
+                return db.Query<Monster>("SELECT * FROM Monsters").ToList();
+            });
 
-            var monsters = db.Query<Monster>("SELECT * FROM Monsters").ToList();
+            foreach (var row in TierRows) row.Monsters.Clear();
 
             foreach (Monster monster in monsters)
             {
@@ -139,17 +140,20 @@ namespace MonsterEnergyCollectionApp
                 if (bitmap == null)
                     continue;
 
-                var row = TierRows.FirstOrDefault(r => r.RatingName == rating.ToString());
+                var row = TierRows.FirstOrDefault(
+                    r => r.RatingName == rating.ToString()
+                );
 
-                if (row != null)
+                row?.Monsters.Add(new TierMonsterItem
                 {
-                    row.Monsters.Add(new TierMonsterItem
-                    {
-                        Monster = monster,
-                        Image = bitmap
-                    });
-                }
+                    Monster = monster,
+                    Image = bitmap
+                });
+
+                await Dispatcher.Yield(DispatcherPriority.Background);
             }
+
+            CountQuantityAndPrices();
         }
 
         public void AddObjectToTier(Monster monster)
@@ -202,13 +206,13 @@ namespace MonsterEnergyCollectionApp
             Hide();
         }
 
-        private void ReloadBtn_Click(object sender, RoutedEventArgs e)
+        private async void ReloadBtn_Click(object sender, RoutedEventArgs e)
         {
             Mouse.OverrideCursor = Cursors.Wait;
 
             try
             {
-                GetDataFromDb();
+                await GetDataFromDb();
                 CountQuantityAndPrices();
             }
             catch (Exception ex)

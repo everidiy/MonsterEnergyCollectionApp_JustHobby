@@ -6,33 +6,30 @@
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<UseWPF>true</UseWPF>
-		<ApplicationIcon>Resources\monster-energy.ico</ApplicationIcon>
+		<ApplicationIcon>Resources\monster.ico</ApplicationIcon>
 		<AssemblyName>MonsterCollection</AssemblyName>
 	</PropertyGroup>
 
 	<ItemGroup>
-		<None Remove="Resources\monster-energy.ico" />
-	</ItemGroup>
-
-	<ItemGroup>
-		<Content Include="Resources\monster-energy.ico" />
+	  <Content Include="Resources\monster.ico" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<PackageReference Include="Dapper" Version="2.1.89" />
 		<PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.12" />
+		<PackageReference Include="VirtualizingWrapPanel" Version="2.5.4" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Resource Include="Resources\monster.ico">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </Resource>
 	</ItemGroup>
 	
 	<ItemGroup>
 		<Compile Update="Views\Edit.xaml.cs">
 			<SubType>Code</SubType>
 		</Compile>
-	</ItemGroup>
-
-	<ItemGroup>
-		<Resource Include="Resources\monster-energy.ico">
-			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-		</Resource>
 	</ItemGroup>
 
 	<ItemGroup>
@@ -54,6 +51,10 @@
 	  <None Update="TypeAvatars\Ultra.png">
 	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 	  </None>
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Folder Include="bin\Release\net10.0-windows\Resources\" />
 	</ItemGroup>
 
 </Project>

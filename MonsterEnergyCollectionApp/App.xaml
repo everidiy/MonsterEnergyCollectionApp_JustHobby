@@ -68,6 +68,11 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <Style
+            TargetType="Window">
+            <Setter Property="Icon" Value="Resources/Icon.ico" />
+        </Style>
     </Application.Resources>
 
 </Application>

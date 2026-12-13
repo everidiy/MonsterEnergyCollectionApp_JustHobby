@@ -159,6 +159,7 @@ namespace MonsterEnergyCollectionApp
             }
         }
 
+
         private void SaveChanges_Click(object sender, RoutedEventArgs e)
         {
             string name = EditNameValue.Text.Trim();
@@ -195,27 +196,30 @@ namespace MonsterEnergyCollectionApp
                 return;
             }
 
-            string taste = mark > 7 ? "Вкусный" : mark > 4 ? "Обычный" : "Ужасный";
+            string taste = mark > 7 ? "Вкусный" :
+                           mark > 4 ? "Обычный" : "Ужасный";
+
+            string date = EditMonsterDateValue.SelectedDate?
+                .ToString("dd.MM.yyyy") ?? "—";
 
             string savedImagePath = _monster.Image;
 
-            // Копируем новое изображение, если оно выбрано
+            // Сохраняем новое изображение, если оно выбрано
             if (!string.IsNullOrWhiteSpace(tempImgStr))
             {
                 try
                 {
-                    string targetFolder = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Images");
+                    string targetFolder = Path.Combine(
+                        AppDomain.CurrentDomain.BaseDirectory, "Images");
 
                     Directory.CreateDirectory(targetFolder);
 
                     string extension = Path.GetExtension(tempImgStr);
                     string fileName = Guid.NewGuid() + extension;
 
-                    string finalPath = Path.Combine(targetFolder, fileName);
+                    savedImagePath = Path.Combine(targetFolder, fileName);
 
-                    File.Copy(tempImgStr, finalPath);
-
-                    savedImagePath = finalPath;
+                    File.Copy(tempImgStr, savedImagePath);
                 }
                 catch (Exception ex)
                 {
@@ -224,28 +228,64 @@ namespace MonsterEnergyCollectionApp
                 }
             }
 
-            // Создаём параметры, не изменяя исходный объект заранее
-            var parameters = new
-            {
-                Image = savedImagePath,
-                Name = name,
-                Type = monsterType.ToString(),
-                Taste = taste,
-                Price = price,
-                Mark = mark,
-                Date = EditMonsterDateValue.SelectedDate?.ToString("dd.MM.yyyy") ?? "—"
-            };
+            // Формируем список изменённых полей
+            var updates = new List<string>();
+            var parameters = new DynamicParameters();
 
-            string updateQuery = """
+            parameters.Add("MonsterId", _monster.MonsterId);
+
+            if (_monster.Name != name)
+            {
+                updates.Add("Name = @Name");
+                parameters.Add("Name", name);
+            }
+
+            if (_monster.Type != monsterType)
+            {
+                updates.Add("Type = @Type");
+                parameters.Add("Type", monsterType.ToString());
+            }
+
+            if (_monster.Price != price)
+            {
+                updates.Add("Price = @Price");
+                parameters.Add("Price", price);
+            }
+
+            if (_monster.Mark != mark)
+            {
+                updates.Add("Mark = @Mark");
+                parameters.Add("Mark", mark);
+            }
+
+            if (_monster.Taste != taste)
+            {
+                updates.Add("Taste = @Taste");
+                parameters.Add("Taste", taste);
+            }
+
+            if (_monster.Date != date)
+            {
+                updates.Add("Date = @Date");
+                parameters.Add("Date", date);
+            }
+
+            if (savedImagePath != _monster.Image)
+            {
+                updates.Add("Image = @Image");
+                parameters.Add("Image", savedImagePath);
+            }
+
+            // Если изменений нет
+            if (updates.Count == 0)
+            {
+                MessageBox.Show("Изменений не обнаружено.");
+                return;
+            }
+
+            string query = $"""
                 UPDATE Monsters
-                SET
-                    Image = @Image,
-                    Name = @Name,
-                    Type = @Type,
-                    Taste = @Taste,
-                    Price = @Price,
-                    Mark = @Mark,
-                    Date = @Date
+                SET {string.Join(", ", updates)}
                 WHERE MonsterId = @MonsterId;
                 """;
 
@@ -253,34 +293,36 @@ namespace MonsterEnergyCollectionApp
             {
                 using IDbConnection db = new SqliteConnection(connectionStr);
 
-                db.Open();
-
-                int rowsAffected = db.Execute(updateQuery, parameters);
+                int rowsAffected = db.Execute(query, parameters);
 
                 if (rowsAffected == 0)
                 {
-                    MessageBox.Show($"Монстр с ID {_monster.MonsterId} не найден в БД.");
-
+                    MessageBox.Show("Монстр не найден в базе данных.");
                     return;
                 }
 
-                // Обновляем объект только после успешного UPDATE
-                _monster.Image = parameters.Image;
-                _monster.Name = parameters.Name;
+                // Обновляем объект после успешного запроса
+                _monster.Name = name;
                 _monster.Type = monsterType;
-                _monster.Taste = parameters.Taste;
-                _monster.Price = parameters.Price;
-                _monster.Mark = parameters.Mark;
-                _monster.Date = parameters.Date;
+                _monster.Price = price;
+                _monster.Mark = mark;
+                _monster.Taste = taste;
+                _monster.Date = date;
+                _monster.Image = savedImagePath;
 
                 Hide();
                 window.Show();
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Ошибка обновления SQLite:\n{ex.Message}", "Database Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(
+                    $"Ошибка обновления SQLite:\n{ex.Message}",
+                    "Database Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
             }
         }
+
 
         private void GoBack_Click(object sender, RoutedEventArgs e)
         {

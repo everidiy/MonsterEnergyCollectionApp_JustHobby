@@ -1,6 +1,14 @@
-﻿using System.Collections.ObjectModel;
+﻿using Dapper;
+using Microsoft.Data.Sqlite;
+using SQLitePCL;
+using System.Collections.ObjectModel;
 using System.Collections.Specialized;
+using System.Data;
+using System.IO;
 using System.Windows;
+using System.Windows.Input;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 
 namespace MonsterEnergyCollectionApp
 {
@@ -8,18 +16,89 @@ namespace MonsterEnergyCollectionApp
     {
         private readonly ObservableCollection<Monster> _monsters;
 
+        private readonly string connectionStr;
+
         public Gallery(ObservableCollection<Monster> collection)
         {
             InitializeComponent();
 
+            string baseDirectory = AppDomain.CurrentDomain.BaseDirectory;
+            string directoryPath = Path.Combine(baseDirectory, "monstersData");
+            string dbPath = Path.Combine(directoryPath, "MonsterEnergy.db");
+
+            connectionStr = $"Data Source={dbPath};";
+
             _monsters = collection;
             MonstersListBox.ItemsSource = _monsters;
             _monsters.CollectionChanged += Monsters_CollectionChanged;
-            
-            Loaded += (s, e) =>
+
+            Loaded += Gallery_Loaded;
+        }
+
+        private async void Gallery_Loaded(object sender, RoutedEventArgs e)
+        {
+            Loaded -= Gallery_Loaded;
+
+            if (_monsters.Count == 0)
+            {
+                Mouse.OverrideCursor = Cursors.Wait;
+                try
+                {
+                    await LoadedData();
+                }
+                finally
+                {
+                    Mouse.OverrideCursor = null;
+                }
+            }
+            else
             {
                 CountQuantityAndPrices();
-            };
+            }
+        }
+
+        private BitmapImage LoadImg(string path)
+        {
+            if (string.IsNullOrEmpty(path) || path == "-" || !File.Exists(path))
+            {
+                return null;
+            }
+
+            BitmapImage bitmap = new BitmapImage();
+
+            bitmap.BeginInit();
+            bitmap.UriSource = new Uri(Path.GetFullPath(path), UriKind.Absolute);
+            bitmap.DecodePixelWidth = 250;
+            bitmap.CacheOption = BitmapCacheOption.OnLoad;
+            bitmap.EndInit();
+
+            bitmap.Freeze();
+
+            return bitmap;
+        }
+
+        private async Task LoadedData()
+        {
+            var monsters = await Task.Run(() =>
+            {
+                using IDbConnection db = new SqliteConnection(connectionStr);
+
+                db.Open();
+
+                return db.Query<Monster>("SELECT * FROM Monsters").ToList();
+            });
+
+            foreach (var monster in monsters)
+            {
+                if (string.IsNullOrEmpty(monster.Image) || monster.Image == "-" || !File.Exists(monster.Image))
+                    continue;
+
+                _monsters.Add(monster);
+
+                await Dispatcher.Yield(DispatcherPriority.Background);
+            }
+
+            CountQuantityAndPrices();
         }
 
         private void Monsters_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)

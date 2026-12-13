@@ -5,12 +5,13 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:local="clr-namespace:MonsterEnergyCollectionApp"
+    xmlns:vwp="clr-namespace:WpfToolkit.Controls;assembly=VirtualizingWrapPanel"
     mc:Ignorable="d"
     WindowStartupLocation="CenterScreen"
     Closing="Window_Closing"
     Title="Галерея монстров"
     Height="1000"
-    Width="800"
+    Width="850"
     ResizeMode="NoResize"
     FontFamily="Segoe UI">
 
@@ -404,14 +405,15 @@
             Background="Transparent"
             BorderThickness="0"
             Margin="21,14"
-            VerticalAlignment="Top"
+            VirtualizingPanel.IsVirtualizing="True"
+            VirtualizingPanel.VirtualizationMode="Recycling"
+            VirtualizingPanel.ScrollUnit="Pixel"
             ScrollViewer.VerticalScrollBarVisibility="Auto"
             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-
+            
             <ListBox.ItemsPanel>
                 <ItemsPanelTemplate>
-                    <UniformGrid
-                        Columns="3" />
+                    <vwp:VirtualizingWrapPanel Orientation="Horizontal" />
                 </ItemsPanelTemplate>
             </ListBox.ItemsPanel>
 
